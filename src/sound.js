@@ -1,13 +1,17 @@
 // Project themes (the main theme loops, the ending theme plays once) + locally hosted CC0 interface and water sounds.
 let context,unlocked=false,music=null,musicGain=null,loadedTheme=null,endedTheme=null,theme='main',activeCue=null,cueSequence=0;
-let settings={sound:true,bgm:true,sfx:true,voice:true,sfxVolume:100,bgmVolume:35};
+let settings={sound:true,bgm:true,sfx:true,voice:true,sfxVolume:100,bgmVolume:60};
 // Effects size from settings (0–100 %, default 100 % = the levels below unchanged). Experiment, battle, reward and step sounds all scale by it.
 const sfxScale=()=>settings.sfxVolume/100;
 // After the ending theme's single pass, the ending screen keeps the main theme at this share instead of falling silent.
-const AFTER_ENDING=.45;let afterEnding=false;
+// 12-05 mix: themes at the default 60 % sit about 6 LU under the spoken lines (-13.9 LUFS as played); this tail stays within 8 LU.
+const AFTER_ENDING=.85;let afterEnding=false;
+// Activity, quiz and reading screens (stage routes) keep the theme a little lower than the map: about 7.5 LU under a line.
+const QUIET_SCENE=.85;let quietScene=false;
 const SFX_VOLUME=.035;
 const themes={main:'/assets/audio/music/main-theme.mp3',ending:'/assets/audio/music/ending-theme.mp3'};
-const files={click:'click_003.ogg',drop:'water-drop.mp3',success:'confirmation_002.ogg',discover:'confirmation_001.ogg',error:'error_001.ogg',hint:'question_002.ogg',connect:'switch_002.ogg',pour:'water-pour.mp3',bubble:'water-bubble.mp3',page:'bookFlip1.ogg',wipe:'cloth1.ogg',latch:'metalLatch.ogg',shoot:'splash_09.ogg',hit:'impactMetal_medium_000.ogg',finish:'impactPunch_heavy_000.ogg',thud:'impactSoft_heavy_000.ogg',appear:'bubble-03.mp3',exit:'bubble-01.mp3',victory:'victory-jingle-04.mp3',
+// The pour is a leveled copy of the CC0 original (too quiet to reach the experiment level under the peak ceiling).
+const files={click:'click_003.ogg',drop:'water-drop.mp3',success:'confirmation_002.ogg',discover:'confirmation_001.ogg',error:'error_001.ogg',hint:'question_002.ogg',connect:'switch_002.ogg',pour:'level-20261205/water-pour-level.mp3',bubble:'water-bubble.mp3',page:'bookFlip1.ogg',wipe:'cloth1.ogg',latch:'metalLatch.ogg',shoot:'splash_09.ogg',hit:'impactMetal_medium_000.ogg',finish:'impactPunch_heavy_000.ogg',thud:'impactSoft_heavy_000.ogg',appear:'bubble-03.mp3',exit:'bubble-01.mp3',victory:'victory-jingle-04.mp3',
  // Achievement cards (map-rewards.js): fly in, reveal (the two rarest cards use the longer jingle), land in the slot, full set.
  cardWhoosh:'wind-whoosh-03.mp3',cardReveal:'reward-01.mp3',cardEpic:'reward-03.mp3',cardSlot:'pickup-01.mp3',cardComplete:'victory-jingle-01.mp3'};
 const players=new Map(),cueGains=new Map(),cueBase=new Map();let fileCue=null,uiSequence=0;
@@ -18,9 +22,11 @@ let combatPlaying=[];
 // A finishing chime (activity done, right answer) plays to its end even when a concept clip or the next popup sounds at once.
 const FINISHING=new Set(['success']);
 const hidden=()=>typeof document!=='undefined'&&document.hidden;
-// Why the music is held back, by name: 'duck' plays it at a quarter under a spoken line, 'pause' stops it while a story film or concept clip is open.
+// Why the music is held back, by name: 'duck' lowers it under a spoken line (×.76, about 8.5 LU under the line on the map and
+// 10 LU on a stage), 'pause' stops it while a story film or concept clip is open.
 // It returns only when every name is gone, so one voice ending cannot undo another voice or an open film.
-const holds=new Map(),DUCK=.25,DUCK_SECONDS=.06;
+// Level changes glide with a 0.08 s time constant: about 0.24 s to settle, never a jump.
+const holds=new Map(),DUCK=.76,DUCK_SECONDS=.08;
 const held=mode=>[...holds.values()].includes(mode);
 const desiredMusic=()=>settings.sound&&settings.bgm&&!held('pause')&&!hidden()&&unlocked;
 
@@ -110,8 +116,8 @@ function syncMusic(){
   const track=afterEnding?'main':theme;
   if(loadedTheme!==track){player.src=themes[track];loadedTheme=track;}
   player.loop=track==='main';
-  const volume=settings.bgmVolume/100*(held('duck')?DUCK:1)*(afterEnding?AFTER_ENDING:1);
-  if(!musicGain)player.volume=volume;
+  const volume=settings.bgmVolume/100*(held('duck')?DUCK:1)*(afterEnding?AFTER_ENDING:1)*(quietScene?QUIET_SCENE:1);
+  if(!musicGain)player.volume=Math.min(1,volume);
   // A stopped theme fades in; a playing one moves to its new level in about 0.2 s (three time constants).
   else if(player.paused){musicGain.gain.setValueAtTime(0,ctx.currentTime);musicGain.gain.setTargetAtTime(volume,ctx.currentTime,.25);}
   else musicGain.gain.setTargetAtTime(volume,ctx.currentTime,DUCK_SECONDS);
@@ -123,7 +129,7 @@ function syncMusic(){
 export function setSoundSettings(next={}){
  settings={...settings,...next};
  settings.bgm=settings.bgm!==false;settings.sfx=settings.sfx!==false;settings.voice=settings.voice!==false;settings.sound=settings.sound!==false;
- const volume=Number(settings.bgmVolume);settings.bgmVolume=Number.isFinite(volume)?Math.max(0,Math.min(100,volume)):35;
+ const volume=Number(settings.bgmVolume);settings.bgmVolume=Number.isFinite(volume)?Math.max(0,Math.min(100,volume)):60;
  const effects=Number(settings.sfxVolume);settings.sfxVolume=Number.isFinite(effects)?Math.max(0,Math.min(100,effects)):100;
  // A sound already playing follows a new effects size at once.
  for(const [player,gain] of cueGains)gain.gain.value=(cueBase.get(player)??0)*sfxScale();
@@ -142,6 +148,8 @@ export function holdMusic(tag,mode='duck'){if(holds.get(tag)===mode)return;holds
 export function releaseMusic(tag){if(holds.delete(tag))syncMusic();}
 /** True once the first tap or key press has let the browser play sound. */
 export const soundUnlocked=()=>unlocked;
+/** Stage screens (activities, quizzes, reading) set `quiet`; the map, home, adventure and ending do not. */
+export function setMusicScene(quiet){quiet=Boolean(quiet);if(quietScene===quiet)return;quietScene=quiet;syncMusic();}
 /** Picks the theme for the current screen; replay restarts it, because the ending theme stops after one pass. */
 export function setMusicTheme(name,replay=false){
  if(!themes[name])return;
@@ -161,15 +169,17 @@ export async function playCue(kind='click'){
  if(typeof Audio!=='undefined'){
   let player=players.get(kind);
   if(!player){player=new Audio('/assets/audio/'+(files[kind]||files.click));player.preload='auto';players.set(kind,player);}
-  const volume=({click:.22,pour:.38,bubble:.28,drop:.38,page:.24,wipe:.18,latch:.24,shoot:.3,hit:.42,finish:.5,thud:.34,appear:.2,exit:.32,victory:.34,cardWhoosh:.26,cardReveal:.34,cardEpic:.34,cardSlot:.3,cardComplete:.34})[kind]??.32;
+  // 12-05 levels (earshot, loudest 100 ms as played): events and rewards -18 dB, experiment foley -22 dB, peaks under -3 dBTP.
+  // Values above 1 only go through the gain node; the media-volume fallback is capped at 1.
+  const volume=({click:.22,pour:1,bubble:1.04,drop:1.07,page:.65,wipe:.59,latch:.41,shoot:1.3,hit:.65,finish:.29,thud:.29,appear:.98,exit:.36,victory:.53,cardWhoosh:.61,cardReveal:1.02,cardEpic:.52,cardSlot:.77,cardComplete:.51,success:.38,discover:.31,error:.62,hint:.25,connect:.79})[kind]??.32;
   // Safari media volume is fixed. A gain node keeps experiment sounds soft on iPad too.
   try{
    const ctx=audioContext();
    if(ctx?.state==='suspended')await ctx.resume();
    if(stale()||!settings.sound||!settings.sfx||hidden())return;
    if(ctx&&!cueGains.has(player)){const gain=ctx.createGain();ctx.createMediaElementSource(player).connect(gain);gain.connect(ctx.destination);cueGains.set(player,gain);}
-   const gain=cueGains.get(player);cueBase.set(player,volume);if(gain)gain.gain.value=volume*sfxScale();else player.volume=volume*sfxScale();
-  }catch{player.volume=volume*sfxScale();}
+   const gain=cueGains.get(player);cueBase.set(player,volume);if(gain)gain.gain.value=volume*sfxScale();else player.volume=Math.min(1,volume*sfxScale());
+  }catch{player.volume=Math.min(1,volume*sfxScale());}
   if(stale())return;
   if(combat){
    // The same battle sound starts over; the oldest one gives way past four at once.

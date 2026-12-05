@@ -44,7 +44,7 @@ test('the title line waits for the first input instead of being refused, then pl
  document.dispatchEvent(new Event('pointerup'));
  await new Promise(resolve=>setTimeout(resolve,260));
  assert.equal(voices().length,1);assert.match(voices()[0].src,/bangul-title\.mp3$/);assert.equal(voices()[0].paused,false);
- assert.equal(music().paused,false,'the music keeps playing under the line');assert.equal(level(),.1,'at a quarter of its level');
+ assert.equal(music().paused,false,'the music keeps playing under the line');assert.equal(level(),.304,'lowered (×.76, 12-05 mix)');
  voices()[0].onended();
  assert.equal(level(),.4,'and returns when the line ends');
  document.dispatchEvent(new Event('keyup'));
@@ -54,17 +54,17 @@ test('the title line waits for the first input instead of being refused, then pl
 
 test('a line that ends, is paused by the device, is refused or is stopped always gives the music back',async()=>{
  const bubble=shown(mole),line=()=>voices().at(-1);
- speakLine(mole,bubble);assert.equal(level(),.1);line().onended();assert.equal(level(),.4,'ended');
- speakLine(mole,bubble);assert.equal(level(),.1);line().onpause();assert.equal(level(),.4,'paused by the device');
+ speakLine(mole,bubble);assert.equal(level(),.304);line().onended();assert.equal(level(),.4,'ended');
+ speakLine(mole,bubble);assert.equal(level(),.304);line().onpause();assert.equal(level(),.4,'paused by the device');
  speakLine(mole,bubble);line().onerror();assert.equal(level(),.4,'failed to load');
- refuseNext=true;speakLine(mole,bubble);assert.equal(level(),.1);await Promise.resolve();await Promise.resolve();assert.equal(level(),.4,'refused by the browser');
- speakLine(mole,bubble);assert.equal(level(),.1);stopVoiceLine();assert.equal(level(),.4,'stopped by the screen');assert.equal(line().paused,true);
+ refuseNext=true;speakLine(mole,bubble);assert.equal(level(),.304);await Promise.resolve();await Promise.resolve();assert.equal(level(),.4,'refused by the browser');
+ speakLine(mole,bubble);assert.equal(level(),.304);stopVoiceLine();assert.equal(level(),.4,'stopped by the screen');assert.equal(line().paused,true);
 });
 
 test('a line ending does not undo a resident voice or an open film',()=>{
  const bubble=shown(mole);
  sound.holdMusic('npc');speakLine(mole,bubble);stopVoiceLine();
- assert.equal(level(),.1,'the resident is still speaking');
+ assert.equal(level(),.304,'the resident is still speaking');
  sound.releaseMusic('npc');assert.equal(level(),.4);
  sound.holdMusic('film','pause');assert.equal(music().paused,true);
  speakLine(mole,bubble);voices().at(-1).onended();
@@ -75,7 +75,7 @@ test('a line ending does not undo a resident voice or an open film',()=>{
 
 test('the voice switch alone stops and gates spoken lines; the effects switch no longer does',()=>{
  sound.setSoundSettings({sound:true,bgm:true,sfx:true,bgmVolume:40});state.settings.sound=true;state.settings.sfx=true;state.settings.voice=true;
- const bubble=shown(mole);speakLine(mole,bubble);const line=voices().at(-1);assert.equal(line.paused,false);assert.equal(level(),.1);
+ const bubble=shown(mole);speakLine(mole,bubble);const line=voices().at(-1);assert.equal(line.paused,false);assert.equal(level(),.304);
  state.settings.voice=false;sound.setSoundSettings({voice:false});
  assert.equal(line.paused,true,'turning voices off stops the line at once');assert.equal(level(),.4,'and lifts the music duck');
  const before=voices().length;speakLine(mole,bubble);assert.equal(voices().length,before,'no line starts while voices are off');

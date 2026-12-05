@@ -5,7 +5,7 @@ import {defaultParts,canEnter} from './domain.js';
 import {initialFieldwork,cleanFieldwork,migrateFieldwork} from './fieldwork-model.js';
 import {restoreDrawingMetadata} from './drawing-records.js';
 export const KEY='water-drop-lab:v1';
-export function initialState(){return {mapRunId:globalThis.crypto?.randomUUID?.()||`run-${Date.now()}-${Math.random().toString(36).slice(2)}`,schemaVersion:2,finalePending:false,dropAdventure:null,dropReturn:false,fieldwork:initialFieldwork(),inquiry:initialInquiry(),activities:initialActivities(),route:'home',lastScreen:1,completed:[],pages:[],residentsMet:[],villageArrivals:[],evidence:{},restored:false,settings:{reduced:false,sound:true,bgm:true,sfx:true,voice:true,sfxVolume:100,bgmVolume:35,themeMusic:true,autoObservation:false,observationPace:1,adminUnlock:false},lab:{
+export function initialState(){return {mapRunId:globalThis.crypto?.randomUUID?.()||`run-${Date.now()}-${Math.random().toString(36).slice(2)}`,schemaVersion:2,finalePending:false,dropAdventure:null,dropReturn:false,fieldwork:initialFieldwork(),inquiry:initialInquiry(),activities:initialActivities(),route:'home',lastScreen:1,completed:[],pages:[],residentsMet:[],villageArrivals:[],evidence:{},restored:false,settings:{reduced:false,sound:true,bgm:true,sfx:true,voice:true,sfxVolume:100,bgmVolume:60,themeMusic:true,mix1205:true,autoObservation:false,observationPace:1,adminUnlock:false},lab:{
   observe:{selected:0,seen:[],pour:0,ice:false,cloth:0,wipe:0,canTime:0},
   classify:{current:0,records:[],type:'',proof:false},
   freeze:{initial:false,tare:false,prediction:65,phase:'water',measured:false,melted:false,compared:false},
@@ -53,7 +53,9 @@ function loadState(storage){
   s.settings.sfxVolume=Number.isFinite(s.settings.sfxVolume)?Math.max(0,Math.min(100,s.settings.sfxVolume)):100;
   // The old synthesized score defaulted to off; saves from that time hear the real themes once, then their choice sticks.
   if(raw.settings?.themeMusic!==true){s.settings.bgm=true;s.settings.themeMusic=true;}
-  s.settings.bgmVolume=Number.isFinite(s.settings.bgmVolume)?Math.max(0,Math.min(100,s.settings.bgmVolume)):35;
+  s.settings.bgmVolume=Number.isFinite(s.settings.bgmVolume)?Math.max(0,Math.min(100,s.settings.bgmVolume)):60;
+  // 12-05 mix: the old default 35 % left the themes 11 LU under the lines; saves still on it move to the new default once.
+  if(raw.settings?.mix1205!==true){if(s.settings.bgmVolume===35)s.settings.bgmVolume=60;s.settings.mix1205=true;}
   s.activities={...fallback.activities,...raw.activities};
   for(const k of Object.keys(fallback.activities)){if(typeof fallback.activities[k]==='object')s.activities[k]={...fallback.activities[k],...raw.activities?.[k]};}
   if(!validateActivities(s.activities)){s.activities=initialActivities();repaired=true;}

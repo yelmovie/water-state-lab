@@ -357,6 +357,7 @@ Kenney [Impact Sounds](https://kenney.nl/assets/impact-sounds) 1.0, CC0 1.0(라�
 - `npc-expressions/resident-{2,4,6,8,10}-{neutral,think,happy}.webp`는 기존 주민을 참조해 Codex image_gen으로 생성한 640×640 투명 반신 초상이다. 대사 의미에 따라 단일 이미지의 표정을 전환한다.
 - 생성 원본과 적용 검수는 외장 프로젝트 `output/npc-dialogue-expanded-20261112/`에 보관한다.
 - `audio/npc-elevenlabs/`의 23개 한국어 발화는 ElevenLabs v4의 한국어 라이브러리 음성으로 생성했다. 캐릭터별 voice ID와 원문, 생성 ID는 같은 폴더의 manifest.json에 기록했다. 생성 당시 ElevenLabs Starter 유료 요금제를 구독 중이었다(상업 이용 가능, 2026-11-18 사용자 확인).
+- 2026-12-05: 앱은 `audio/npc-elevenlabs-level/`의 크기 맞춘 사본(원본에 게인과 -2 dBFS 리미터만 적용, -13.3 LUFS)을 재생한다. 원본은 그대로 둔다. `audio/level-20261205/water-pour-level.mp3`도 `water-pour.mp3`(CC0, qubodup)에 게인과 리미터만 적용한 사본이다. 새로 만든 소리는 없다.
 
 ## 지도 두더지 등장·퇴장·모두 퇴치 효과음 · 2026-11-17
 

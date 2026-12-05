@@ -1,7 +1,8 @@
 // Character recordings. Provenance is included beside the audio.
+// 12-05: each line plays a copy leveled to -13.3 LUFS (earshot) so residents match Bangul's lines (originals kept at originalSrc).
 export const npcRecordings={
   "letter-01": {
-    "src": "/assets/audio/npc-elevenlabs/letter-01.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/letter-01.mp3",
     "text": "안녕, 나는 물소식을 전하는 파랑이야. 같은 물을 다른 그릇에 부으면 모양은 어떻게 될까? 물을 옮겨 보고, 얼음도 옮겨서 비교해 줘.",
     "voice": "eleven-parang",
     "sourceVoice": "dnZGOA54w68T7vLLPFTp",
@@ -11,10 +12,13 @@ export const npcRecordings={
     "duration": 10,
     "pitch": 0,
     "rate": 1,
-    "sha256": "2a22ada5daa7e7dfd4104df34a24d89de490d7467e0dc38a73bcc5100b59a958"
+    "sha256": "61bc5183f78af0c95963eeec685fea72795c8e1c50212912b39b19ed0a387758",
+    "originalSrc": "/assets/audio/npc-elevenlabs/letter-01.mp3",
+    "originalSha256": "2a22ada5daa7e7dfd4104df34a24d89de490d7467e0dc38a73bcc5100b59a958",
+    "level": "2026-12-05 copy: +6.8 dB, limiter -2 dBFS → -13.3 LUFS, -2.3 dBTP (earshot)"
   },
   "letter-02": {
-    "src": "/assets/audio/npc-elevenlabs/letter-02.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/letter-02.mp3",
     "text": "안녕, 나는 물소식을 전하는 파랑이야. 얼음, 물, 수증기는 모두 물의 다른 모습이야. 생활 속 장면을 보고 어떤 상태인지 찾아볼래?",
     "voice": "eleven-parang",
     "sourceVoice": "dnZGOA54w68T7vLLPFTp",
@@ -24,10 +28,13 @@ export const npcRecordings={
     "duration": 10.56,
     "pitch": 0,
     "rate": 1,
-    "sha256": "021e28c3c8111fd77899ed76a9c7550db9ca9930fcf7ad9380778437d65a3e73"
+    "sha256": "4db2f386b3a156253d8ff7d0b4a42aa4f0d21af474ccb683ab0773f362c86ddf",
+    "originalSrc": "/assets/audio/npc-elevenlabs/letter-02.mp3",
+    "originalSha256": "021e28c3c8111fd77899ed76a9c7550db9ca9930fcf7ad9380778437d65a3e73",
+    "level": "2026-12-05 copy: +8.1 dB, limiter -2 dBFS → -13.3 LUFS, -2.3 dBTP (earshot)"
   },
   "letter-03": {
-    "src": "/assets/audio/npc-elevenlabs/letter-03.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/letter-03.mp3",
     "text": "나는 얼음 다리의 배관공 뚝딱이야. 물을 더 넣거나 흘리지 않고 얼리면 높이와 무게는 어떻게 될까? 예상하고, 얼리고, 다시 녹여서 비교해 보자.",
     "voice": "eleven-ttukttak",
     "sourceVoice": "IQt4I2Udet4gAwcFGAlU",
@@ -37,10 +44,13 @@ export const npcRecordings={
     "duration": 12.095,
     "pitch": 1.33,
     "rate": 1,
-    "sha256": "aa275d845100345fd6e747487beb81c24207e93895f50fb4c723185202a8b09b"
+    "sha256": "b686148d5ee4dd8782f068817f2775e8436eceda70f26fda6131d4db2cff053e",
+    "originalSrc": "/assets/audio/npc-elevenlabs/letter-03.mp3",
+    "originalSha256": "aa275d845100345fd6e747487beb81c24207e93895f50fb4c723185202a8b09b",
+    "level": "2026-12-05 copy: +5.8 dB, limiter -2 dBFS → -13.3 LUFS, -2.1 dBTP (earshot)"
   },
   "letter-04": {
-    "src": "/assets/audio/npc-elevenlabs/letter-04.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/letter-04.mp3",
     "text": "안녕, 나는 얼음 다리의 배관공 뚝딱이야. 물이 얼 때 커질 자리가 있어야 통이 멀쩡하겠지? 시험관에 물을 가득 담았을 때와 덜 담았을 때를 비교해 보자.",
     "voice": "eleven-ttukttak",
     "sourceVoice": "IQt4I2Udet4gAwcFGAlU",
@@ -50,10 +60,13 @@ export const npcRecordings={
     "duration": 12.591,
     "pitch": 1.33,
     "rate": 1,
-    "sha256": "412ed99f7dcdd89ad36cd41f5be4a08e68257e676334105f5872e5f569a0333f"
+    "sha256": "35efb0945870aaeef33d71bc4d140bc5972b2337fd3e1990c5b55d32ff40a2b2",
+    "originalSrc": "/assets/audio/npc-elevenlabs/letter-04.mp3",
+    "originalSha256": "412ed99f7dcdd89ad36cd41f5be4a08e68257e676334105f5872e5f569a0333f",
+    "level": "2026-12-05 copy: +7.2 dB, limiter -2 dBFS → -13.3 LUFS, -2.1 dBTP (earshot)"
   },
   "letter-05": {
-    "src": "/assets/audio/npc-elevenlabs/letter-05.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/letter-05.mp3",
     "text": "안녕! 햇살 찻집의 보리야. 두 붓에 물을 다르게 묻혀 같은 그림을 그려 보자. 물을 조금 묻힌 그림과 많이 묻힌 그림 중 어느 쪽이 먼저 마를까?",
     "voice": "eleven-bori",
     "sourceVoice": "7Tms2JpTU4QYeCNp0Gtn",
@@ -63,10 +76,13 @@ export const npcRecordings={
     "duration": 10.8,
     "pitch": 0,
     "rate": 1,
-    "sha256": "d4120c18097895f63c4f7778ed08da60b30b93670d867bec6885975b640f2cac"
+    "sha256": "8cb02ce911a87c832cddad019f87c29c5ab561dcc4269dfc38b8e53a5ca8c3e1",
+    "originalSrc": "/assets/audio/npc-elevenlabs/letter-05.mp3",
+    "originalSha256": "d4120c18097895f63c4f7778ed08da60b30b93670d867bec6885975b640f2cac",
+    "level": "2026-12-05 copy: +8.6 dB, limiter -2 dBFS → -13.3 LUFS, -2.3 dBTP (earshot)"
   },
   "letter-06": {
-    "src": "/assets/audio/npc-elevenlabs/letter-06.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/letter-06.mp3",
     "text": "어서 와, 나는 찻집 주인 보리야. 가열하지 않은 물도 줄어들까? 두 컵을 같은 시간 동안 보고, 이번엔 한 컵만 데워서 물높이와 기포를 비교해 줘. 실제 가열은 선생님이 다뤄.",
     "voice": "eleven-bori",
     "sourceVoice": "7Tms2JpTU4QYeCNp0Gtn",
@@ -76,10 +92,13 @@ export const npcRecordings={
     "duration": 12.96,
     "pitch": 0,
     "rate": 1,
-    "sha256": "ca918c16731c8d8a65f06152eb5d500a1c9e4d1315ff4bc3cebaa7b31f908ad5"
+    "sha256": "2cea0fbab04d5f5ec490947e451097be36c88d68b4a07fa8821d558215419aaa",
+    "originalSrc": "/assets/audio/npc-elevenlabs/letter-06.mp3",
+    "originalSha256": "ca918c16731c8d8a65f06152eb5d500a1c9e4d1315ff4bc3cebaa7b31f908ad5",
+    "level": "2026-12-05 copy: +8.3 dB, limiter -2 dBFS → -13.3 LUFS, -2.4 dBTP (earshot)"
   },
   "letter-07": {
-    "src": "/assets/audio/npc-elevenlabs/letter-07.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/letter-07.mp3",
     "text": "나는 이슬 정원사 송이야. 입구를 막은 차가운 컵 바깥에 물방울이 생겼어. 컵을 닦고 같은 시간 뒤를 비교해서, 물방울이 어디에서 왔는지 찾아보자.",
     "voice": "eleven-songi",
     "sourceVoice": "AiutpBawf78dyoTpoaHl",
@@ -89,10 +108,13 @@ export const npcRecordings={
     "duration": 12.08,
     "pitch": 0,
     "rate": 1,
-    "sha256": "bef4323b9d801121f5117121a8d0ae3a83d27048fd0fbafdb43f28b7d7c5904d"
+    "sha256": "44b4ac2f3ea94cf37efeb6ffee09660cc77058066605a37729c1a9cef911a82d",
+    "originalSrc": "/assets/audio/npc-elevenlabs/letter-07.mp3",
+    "originalSha256": "bef4323b9d801121f5117121a8d0ae3a83d27048fd0fbafdb43f28b7d7c5904d",
+    "level": "2026-12-05 copy: +10.9 dB, limiter -2 dBFS → -13.3 LUFS, -1.9 dBTP (earshot)"
   },
   "letter-08": {
-    "src": "/assets/audio/npc-elevenlabs/letter-08.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/letter-08.mp3",
     "text": "안녕, 나는 정원사 송이야. 컵 실험에서 직접 본 증거를 모아 설명을 이어 보자. 다른 차가운 병에도 같은 일이 생기는지 확인한 뒤, 이 원리로 물을 모으는 장치를 살펴볼 거야.",
     "voice": "eleven-songi",
     "sourceVoice": "AiutpBawf78dyoTpoaHl",
@@ -102,10 +124,13 @@ export const npcRecordings={
     "duration": 13.12,
     "pitch": 0,
     "rate": 1,
-    "sha256": "9024f9f01faf2612bc4f127a277f21cf8432dc5f9e4c6b5f73c8d6c256033cfa"
+    "sha256": "11acf6d0f37aa76ebaef4993b73e295de30d3de4d01a3f719233780613ae72ea",
+    "originalSrc": "/assets/audio/npc-elevenlabs/letter-08.mp3",
+    "originalSha256": "9024f9f01faf2612bc4f127a277f21cf8432dc5f9e4c6b5f73c8d6c256033cfa",
+    "level": "2026-12-05 copy: +8.9 dB, limiter -2 dBFS → -13.3 LUFS, -1.6 dBTP (earshot)"
   },
   "letter-09": {
-    "src": "/assets/audio/npc-elevenlabs/letter-09.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/letter-09.mp3",
     "text": "안녕, 온실지기 느티야. 차가운 판에서 모은 물을 물통까지 보내자. 물은 높은 곳에서 낮은 곳으로 흘러. 경사판과 깔때기를 맞추고 새는 곳을 고쳐 줘.",
     "voice": "eleven-neuti",
     "sourceVoice": "5LbhUNiU0e2s8EafwnT5",
@@ -115,10 +140,13 @@ export const npcRecordings={
     "duration": 11.6,
     "pitch": 0,
     "rate": 1,
-    "sha256": "292c0069d4a042cf1e3db945e5202c3e42f906a25e3755e5baa8d201b5939ff8"
+    "sha256": "9fba3330c588c2e3a572364feb76b15671c9ecf3018379c00f7418d680cdc8a9",
+    "originalSrc": "/assets/audio/npc-elevenlabs/letter-09.mp3",
+    "originalSha256": "292c0069d4a042cf1e3db945e5202c3e42f906a25e3755e5baa8d201b5939ff8",
+    "level": "2026-12-05 copy: +4.2 dB, limiter -2 dBFS → -13.3 LUFS, -2.4 dBTP (earshot)"
   },
   "letter-10": {
-    "src": "/assets/audio/npc-elevenlabs/letter-10.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/letter-10.mp3",
     "text": "기다리고 있었단다. 나는 온실지기 느티야. 네가 만든 장치에서 물이 왜 멈췄는지 찾아 고쳐 주렴. 물통과 코어의 높이를 맞추고, 관을 연결한 뒤 밸브를 열어 물을 보내 보자.",
     "voice": "eleven-neuti",
     "sourceVoice": "5LbhUNiU0e2s8EafwnT5",
@@ -128,10 +156,13 @@ export const npcRecordings={
     "duration": 13.28,
     "pitch": 0,
     "rate": 1,
-    "sha256": "ff761fa71dce9dec80eaf3dde4922a1db39681edc1b417bbad2275718fe915c0"
+    "sha256": "5dde73d53fff416ebbbf10fecac990e61d531f616acb1fa769ac3dcf0e8b6786",
+    "originalSrc": "/assets/audio/npc-elevenlabs/letter-10.mp3",
+    "originalSha256": "ff761fa71dce9dec80eaf3dde4922a1db39681edc1b417bbad2275718fe915c0",
+    "level": "2026-12-05 copy: +4.1 dB, limiter -2 dBFS → -13.3 LUFS, -2.4 dBTP (earshot)"
   },
   "hello-02": {
-    "src": "/assets/audio/npc-elevenlabs/hello-02.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/hello-02.mp3",
     "text": "오늘 첫 물소식이야! 네가 물의 여러 모습을 찾아 줘서 샘터 관찰책을 다시 펼쳤어.",
     "voice": "eleven-parang",
     "sourceVoice": "dnZGOA54w68T7vLLPFTp",
@@ -141,10 +172,13 @@ export const npcRecordings={
     "duration": 6.32,
     "pitch": 0,
     "rate": 1,
-    "sha256": "19362185376e6705a6590377f014c74e5ca0fccdd0697c27c006496bd040f7f9"
+    "sha256": "c118a6db5cddfc6b11dd8dcaf02d5280fb37840faa267271f4571071509942b1",
+    "originalSrc": "/assets/audio/npc-elevenlabs/hello-02.mp3",
+    "originalSha256": "19362185376e6705a6590377f014c74e5ca0fccdd0697c27c006496bd040f7f9",
+    "level": "2026-12-05 copy: +6.4 dB, limiter -2 dBFS → -13.3 LUFS, -2.4 dBTP (earshot)"
   },
   "reply-02": {
-    "src": "/assets/audio/npc-elevenlabs/reply-02.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/reply-02.mp3",
     "text": "고드름이랑 시냇물을 그렸어. 공기 중 수증기는 눈에 보이지 않아서 글로 적었지!",
     "voice": "eleven-parang",
     "sourceVoice": "dnZGOA54w68T7vLLPFTp",
@@ -154,10 +188,13 @@ export const npcRecordings={
     "duration": 6,
     "pitch": 0,
     "rate": 1,
-    "sha256": "4a8c06f461590058da70256ee99dd7e7e4babf78a0ee0622ede19e33af9e08c3"
+    "sha256": "5a8ec18f161e6927aa08fa5427d920e7b17498d23aa2c80e0c7e422887cc4da8",
+    "originalSrc": "/assets/audio/npc-elevenlabs/reply-02.mp3",
+    "originalSha256": "4a8c06f461590058da70256ee99dd7e7e4babf78a0ee0622ede19e33af9e08c3",
+    "level": "2026-12-05 copy: +7.2 dB, limiter -2 dBFS → -13.3 LUFS, -2.4 dBTP (earshot)"
   },
   "hello-04": {
-    "src": "/assets/audio/npc-elevenlabs/hello-04.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/hello-04.mp3",
     "text": "톡톡, 수리 끝! 네 겨울 물통 기록을 보고 우리 작업장에도 얼음이 커질 자리를 남겼어.",
     "voice": "eleven-ttukttak",
     "sourceVoice": "IQt4I2Udet4gAwcFGAlU",
@@ -167,10 +204,13 @@ export const npcRecordings={
     "duration": 7.131,
     "pitch": 1.33,
     "rate": 1,
-    "sha256": "3773e159d151d49845c84dfa09b186dbd59a60de17d80ee0163b727703d89e50"
+    "sha256": "a969eace4aed30d881dd17d3b0b55635496a554b7ac6f7216a94a8371f3664de",
+    "originalSrc": "/assets/audio/npc-elevenlabs/hello-04.mp3",
+    "originalSha256": "3773e159d151d49845c84dfa09b186dbd59a60de17d80ee0163b727703d89e50",
+    "level": "2026-12-05 copy: +4.7 dB, limiter -2 dBFS → -13.3 LUFS, -2.1 dBTP (earshot)"
   },
   "reply-04": {
-    "src": "/assets/audio/npc-elevenlabs/reply-04.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/reply-04.mp3",
     "text": "물이 얼면 부피가 커져. 가득 찬 단단한 통에는 얼음이 커질 자리가 부족할 수 있어.",
     "voice": "eleven-ttukttak",
     "sourceVoice": "IQt4I2Udet4gAwcFGAlU",
@@ -180,10 +220,13 @@ export const npcRecordings={
     "duration": 7.131,
     "pitch": 1.33,
     "rate": 1,
-    "sha256": "603266d1ff2d254eeff9e250ad366799d953d028f67108a3bcd50f8a62a8b186"
+    "sha256": "d05a1b9d248fc9e8a772a59c67552e509bcfeeb408295a554c9a3c4a503f0725",
+    "originalSrc": "/assets/audio/npc-elevenlabs/reply-04.mp3",
+    "originalSha256": "603266d1ff2d254eeff9e250ad366799d953d028f67108a3bcd50f8a62a8b186",
+    "level": "2026-12-05 copy: +6.4 dB, limiter -2 dBFS → -13.3 LUFS, -1.9 dBTP (earshot)"
   },
   "hello-06": {
-    "src": "/assets/audio/npc-elevenlabs/hello-06.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/hello-06.mp3",
     "text": "어서 와, 햇살 찻집 첫 손님이야! 네 관찰 기록 옆에 내 주전자를 걸어 뒀어.",
     "voice": "eleven-bori",
     "sourceVoice": "7Tms2JpTU4QYeCNp0Gtn",
@@ -193,10 +236,13 @@ export const npcRecordings={
     "duration": 5.76,
     "pitch": 0,
     "rate": 1,
-    "sha256": "5089c563c53bf246cebb160b1d2aab1ec505f6c60e96fe4630c916235118b3be"
+    "sha256": "f0db974db170e52ee5257b8bbda17839e0553a841f5c4e42f01f91438ac5185a",
+    "originalSrc": "/assets/audio/npc-elevenlabs/hello-06.mp3",
+    "originalSha256": "5089c563c53bf246cebb160b1d2aab1ec505f6c60e96fe4630c916235118b3be",
+    "level": "2026-12-05 copy: +7.0 dB, limiter -2 dBFS → -13.3 LUFS, -2.4 dBTP (earshot)"
   },
   "reply-06": {
-    "src": "/assets/audio/npc-elevenlabs/reply-06.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/reply-06.mp3",
     "text": "응! 끓지 않아도 물 표면에서 증발해. 물이 끓을 때는 물속에서도 수증기 기포가 생겨.",
     "voice": "eleven-bori",
     "sourceVoice": "7Tms2JpTU4QYeCNp0Gtn",
@@ -206,10 +252,13 @@ export const npcRecordings={
     "duration": 6.96,
     "pitch": 0,
     "rate": 1,
-    "sha256": "9925d14ec89adfce631ff07da696f944f8058df4d1c56763265e523521ab6488"
+    "sha256": "e25ca215681fde0847fe98b56cc64d76bda3432b0b0cdca840269cf5dfda6dc4",
+    "originalSrc": "/assets/audio/npc-elevenlabs/reply-06.mp3",
+    "originalSha256": "9925d14ec89adfce631ff07da696f944f8058df4d1c56763265e523521ab6488",
+    "level": "2026-12-05 copy: +8.9 dB, limiter -2 dBFS → -13.3 LUFS, -2.4 dBTP (earshot)"
   },
   "hello-08": {
-    "src": "/assets/audio/npc-elevenlabs/hello-08.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/hello-08.mp3",
     "text": "물방울 받이를 펴니까 정원 일이 다시 시작됐어. 네가 시험한 것처럼 받이를 냉각판 바로 아래에 뒀지.",
     "voice": "eleven-songi",
     "sourceVoice": "AiutpBawf78dyoTpoaHl",
@@ -219,10 +268,13 @@ export const npcRecordings={
     "duration": 7.44,
     "pitch": 0,
     "rate": 1,
-    "sha256": "84a566c83b910aaa7672c878b94cc9f52a3be315a874d5fb94595e7d4d2b0382"
+    "sha256": "2e7f564b6c81dcb294e66790be084ec8edb258fb40b3887e5fd68612749904dd",
+    "originalSrc": "/assets/audio/npc-elevenlabs/hello-08.mp3",
+    "originalSha256": "84a566c83b910aaa7672c878b94cc9f52a3be315a874d5fb94595e7d4d2b0382",
+    "level": "2026-12-05 copy: +10.8 dB, limiter -2 dBFS → -13.3 LUFS, -2.2 dBTP (earshot)"
   },
   "reply-08": {
-    "src": "/assets/audio/npc-elevenlabs/reply-08.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/reply-08.mp3",
     "text": "차가운 판에 맺혀 떨어지는 물방울을 받아. 물방울이 떨어질 곳을 보고 자리를 잘 잡아야 해!",
     "voice": "eleven-songi",
     "sourceVoice": "AiutpBawf78dyoTpoaHl",
@@ -232,10 +284,13 @@ export const npcRecordings={
     "duration": 6.8,
     "pitch": 0,
     "rate": 1,
-    "sha256": "9b57ecfa6234eab355fe26db6d59a151f9ec6f418d57e27bea9016a6f190fd3e"
+    "sha256": "eaac20941667eef0db6e630ae0d550ccbaf8bdd0762be9c492a1486451ee7ac7",
+    "originalSrc": "/assets/audio/npc-elevenlabs/reply-08.mp3",
+    "originalSha256": "9b57ecfa6234eab355fe26db6d59a151f9ec6f418d57e27bea9016a6f190fd3e",
+    "level": "2026-12-05 copy: +9.5 dB, limiter -2 dBFS → -13.3 LUFS, -1.6 dBTP (earshot)"
   },
   "hello-10": {
-    "src": "/assets/audio/npc-elevenlabs/hello-10.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/hello-10.mp3",
     "text": "들리니? 물레가 다시 도는 소리야. 네 장치에서 온 물로 오늘 첫 모종에 물을 줬단다.",
     "voice": "eleven-neuti",
     "sourceVoice": "5LbhUNiU0e2s8EafwnT5",
@@ -245,10 +300,13 @@ export const npcRecordings={
     "duration": 6,
     "pitch": 0,
     "rate": 1,
-    "sha256": "9dafe8a7f0764a3f10697d28383cae350e8ed64a76cfad901d518d9107f41ae7"
+    "sha256": "ecb806fc9dd025f5016d10f29154e3ad9628ee53385f6b8e1c9bd38212cd4806",
+    "originalSrc": "/assets/audio/npc-elevenlabs/hello-10.mp3",
+    "originalSha256": "9dafe8a7f0764a3f10697d28383cae350e8ed64a76cfad901d518d9107f41ae7",
+    "level": "2026-12-05 copy: +4.5 dB, limiter -2 dBFS → -13.3 LUFS, -2.4 dBTP (earshot)"
   },
   "reply-10": {
-    "src": "/assets/audio/npc-elevenlabs/reply-10.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/reply-10.mp3",
     "text": "네가 물을 관찰하고, 차가운 판에 맺힌 물을 모으고, 새는 곳을 고쳐 줬지. 자, 우리가 함께 키울 첫 잎이야!",
     "voice": "eleven-neuti",
     "sourceVoice": "5LbhUNiU0e2s8EafwnT5",
@@ -258,10 +316,13 @@ export const npcRecordings={
     "duration": 8,
     "pitch": 0,
     "rate": 1,
-    "sha256": "8ffde0d5018f425e27638389c0d3145f7df0590939052805d60b58cf455191e4"
+    "sha256": "2f628054ad61b238a1442218ca743a85a63710bdcc5d5fb811d67ed399f6dfe1",
+    "originalSrc": "/assets/audio/npc-elevenlabs/reply-10.mp3",
+    "originalSha256": "8ffde0d5018f425e27638389c0d3145f7df0590939052805d60b58cf455191e4",
+    "level": "2026-12-05 copy: +5.4 dB, limiter -2 dBFS → -13.3 LUFS, -2.3 dBTP (earshot)"
   },
   "field-02": {
-    "src": "/assets/audio/npc-elevenlabs/field-02.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/field-02.mp3",
     "text": "나 파랑이야! 이제 물의 모습이 바뀌는 길을 이어 보자. 얼리기, 녹이기, 증발, 응결에 어울리는 도구를 하나씩 골라서 결과를 확인해 줘.",
     "voice": "eleven-parang",
     "sourceVoice": "dnZGOA54w68T7vLLPFTp",
@@ -271,10 +332,13 @@ export const npcRecordings={
     "duration": 10.4,
     "pitch": 0,
     "rate": 1,
-    "sha256": "df8e2267875e73cecd504d40c39677d0a7be30aae3b7895b2f47d9221889daf1"
+    "sha256": "b6b40585fc368db2578bacc9dce785ae9f49a5755eba11998c784082140fa477",
+    "originalSrc": "/assets/audio/npc-elevenlabs/field-02.mp3",
+    "originalSha256": "df8e2267875e73cecd504d40c39677d0a7be30aae3b7895b2f47d9221889daf1",
+    "level": "2026-12-05 copy: +6.7 dB, limiter -2 dBFS → -13.3 LUFS, -2.4 dBTP (earshot)"
   },
   "field-10": {
-    "src": "/assets/audio/npc-elevenlabs/field-10.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/field-10.mp3",
     "text": "온실까지 물을 보내 주었구나. 마지막으로 물이 모습을 바꾸는 길을 이어 보렴. 물에서 눈에 보이지 않는 수증기로, 다시 물방울로 돌아오는 길이야. 네가 관찰했던 변화를 떠올려 알맞은 도구를 골라 주렴.",
     "voice": "eleven-neuti",
     "sourceVoice": "5LbhUNiU0e2s8EafwnT5",
@@ -284,10 +348,13 @@ export const npcRecordings={
     "duration": 13.76,
     "pitch": 0,
     "rate": 1,
-    "sha256": "960eee121bbb2adff795c5fda85b9b74fecc256ad723aeb744baeab0b2b533d2"
+    "sha256": "050952f1c4ff17cb372b468a0800c2ecb8bb603e0a75ff3743709cf0493ac828",
+    "originalSrc": "/assets/audio/npc-elevenlabs/field-10.mp3",
+    "originalSha256": "960eee121bbb2adff795c5fda85b9b74fecc256ad723aeb744baeab0b2b533d2",
+    "level": "2026-12-05 copy: +4.7 dB, limiter -2 dBFS → -13.3 LUFS, -2.4 dBTP (earshot)"
   },
   "field-04": {
-    "src": "/assets/audio/npc-elevenlabs/field-04.mp3",
+    "src": "/assets/audio/npc-elevenlabs-level/field-04.mp3",
     "text": "뚝딱뚝딱, 한파가 온대! 사흘 동안 쓸 물을 미리 준비해야 해. 시험관에서 찾은 물의 양을 가져왔어. 마을이 쓸 물은 넉넉하게 담고 얼음이 커질 자리도 남겨 줘. 준비가 되면 추운 밤 동안 통이 어떻게 되는지 지켜보자.",
     "voice": "eleven-ttukttak",
     "sourceVoice": "IQt4I2Udet4gAwcFGAlU",
@@ -297,7 +364,10 @@ export const npcRecordings={
     "duration": 16.588,
     "pitch": 1.33,
     "rate": 1,
-    "sha256": "c7de904a6e4bc61b7e218f5f4e6465a4ec3c6f39baeacb6300217f1b3ba3a3eb"
+    "sha256": "688585b28e9e1857483cfd2480119a048c59dfb8086947a05138bee230b434da",
+    "originalSrc": "/assets/audio/npc-elevenlabs/field-04.mp3",
+    "originalSha256": "c7de904a6e4bc61b7e218f5f4e6465a4ec3c6f39baeacb6300217f1b3ba3a3eb",
+    "level": "2026-12-05 copy: +6.1 dB, limiter -2 dBFS → -13.3 LUFS, -1.8 dBTP (earshot)"
   }
 };
 export const npcAudio=Object.fromEntries(Object.entries(npcRecordings).map(([key,r])=>[key,r.src]));

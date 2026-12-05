@@ -55,7 +55,7 @@ test('independent sound controls gate autoplay, coalesce effects, and pause musi
  audio.holdMusic('film','pause');assert.equal(music.paused,true,'a film with its own music stops the theme');
  audio.setMusicTheme('ending');assert.equal(music.paused,true,'a theme change waits for the film to close');
  audio.releaseMusic('film');assert.match(music.src,/\/music\/ending-theme\.mp3$/);assert.equal(music.loop,false);assert.equal(music.paused,false);
- music.pause();music.events.ended();assert.match(music.src,/main-theme/,'after its one pass the ending screen keeps the main theme');assert.equal(music.loop,true);assert.equal(music.paused,false);assert.equal(musicGain.gain.values.at(-1),.45,'at 0.45 of the usual level');
+ music.pause();music.events.ended();assert.match(music.src,/main-theme/,'after its one pass the ending screen keeps the main theme');assert.equal(music.loop,true);assert.equal(music.paused,false);assert.equal(musicGain.gain.values.at(-1),.85,'at 0.85 of the usual level (12-05 mix)');
  audio.setMusicTheme('ending');assert.match(music.src,/main-theme/,'redrawing the ending screen keeps it');
  audio.setMusicTheme('ending',true);assert.equal(music.paused,false,'watching the ending again replays it');assert.match(music.src,/ending-theme/,'a new source starts from its beginning');
  music.currentTime=7;audio.setMusicTheme('ending',true);assert.equal(music.currentTime,0,'replaying the loaded ending theme rewinds it');
@@ -64,7 +64,7 @@ test('independent sound controls gate autoplay, coalesce effects, and pause musi
  const count=ctx.oscillators.length;await audio.playClick();assert.equal(ctx.oscillators.length,count,'master mute silences both channels');
 });
 
-test('spoken lines lower the music to a quarter without stopping it, and every named hold must clear before it returns',async t=>{
+test('spoken lines lower the music (×.76, 12-05 mix) without stopping it, and every named hold must clear before it returns',async t=>{
  const previousDocument=globalThis.document,previousAudio=globalThis.AudioContext,previousElement=globalThis.Audio;
  const doc=mockDocument(),mock=fakeAudio(),media=fakeMediaElements();globalThis.document=doc;globalThis.AudioContext=mock.Context;globalThis.Audio=media.Element;
  const audio=await import(`../src/sound.js?holds-test=${Date.now()}`);
@@ -74,16 +74,17 @@ test('spoken lines lower the music to a quarter without stopping it, and every n
  audio.holdMusic('voice');assert.equal(media.created.length,0,'a line before the first input starts no music');
  doc.events.get('keydown')();assert.equal(audio.soundUnlocked(),true,'a key press unlocks sound like a tap');
  const music=media.created[0],level=()=>mock.instances[0].gains[0].gain.values.at(-1);
- assert.equal(music.paused,false);assert.equal(level(),.1,'music that starts under a line starts lowered');
+ assert.equal(music.paused,false);assert.equal(level(),.4*.76,'music that starts under a line starts lowered');
  audio.releaseMusic('voice');assert.equal(level(),.4);
- audio.holdMusic('voice');assert.equal(music.paused,false,'a spoken line never stops the music');assert.equal(level(),.1);
- audio.holdMusic('npc');audio.releaseMusic('voice');assert.equal(level(),.1,'one voice ending does not raise the music under another');
+ audio.holdMusic('voice');assert.equal(music.paused,false,'a spoken line never stops the music');assert.equal(level(),.4*.76);
+ audio.holdMusic('npc');audio.releaseMusic('voice');assert.equal(level(),.4*.76,'one voice ending does not raise the music under another');
  audio.releaseMusic('voice');audio.releaseMusic('npc');assert.equal(level(),.4);
  audio.holdMusic('voice');audio.holdMusic('film','pause');assert.equal(music.paused,true);
  audio.releaseMusic('voice');assert.equal(music.paused,true,'a line ending inside a film does not restart the music');
- audio.holdMusic('npc');audio.releaseMusic('film');assert.equal(music.paused,false);assert.equal(level(),.1,'the film closes under a line: music returns lowered');
+ audio.holdMusic('npc');audio.releaseMusic('film');assert.equal(music.paused,false);assert.equal(level(),.4*.76,'the film closes under a line: music returns lowered');
  audio.releaseMusic('npc');assert.equal(level(),.4);
- audio.setSoundSettings({bgmVolume:100});audio.holdMusic('voice');assert.equal(level(),.25);
+ audio.setSoundSettings({bgmVolume:100});audio.holdMusic('voice');assert.equal(level(),.76);
+ audio.setMusicScene(true);assert.equal(level(),.76*.85,'a stage screen keeps the theme a little lower');audio.setMusicScene(false);assert.equal(level(),.76);
  audio.setSoundSettings({bgm:false});assert.equal(music.paused,true,'the music switch still stops it at once');
 });
 

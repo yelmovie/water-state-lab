@@ -37,8 +37,8 @@ test('CC0 water samples use gain, one voice, mute and background cleanup',async(
  const sampled=await import('../src/sound.js?sampled');
  sampled.setSoundSettings({sound:true,sfx:true,bgm:false});
  await sampled.playCue('pour');
- assert.equal(audio[0].src,'/assets/audio/water-pour.mp3');
- assert.equal(gains[0].gain.value,.38);
+ assert.equal(audio[0].src,'/assets/audio/level-20261205/water-pour-level.mp3');
+ assert.equal(gains[0].gain.value,1);
  await sampled.playCue('bubble');
  assert.equal(audio[0].paused,true);
  assert.equal(audio[1].src,'/assets/audio/water-bubble.mp3');
@@ -68,8 +68,8 @@ test('the effects size scales every effect from the unchanged default and follow
  };
  const scaled=await import('../src/sound.js?effects-size');
  scaled.setSoundSettings({sound:true,sfx:true,bgm:false});
- await scaled.playCue('hit');assert.equal(gains[0].gain.value,.42,'default 100 % keeps the level from before');
- scaled.setSoundSettings({sfxVolume:50});assert.equal(gains[0].gain.value,.21,'a sound already playing follows the new size');
+ await scaled.playCue('hit');assert.equal(gains[0].gain.value,.65,'default 100 % keeps the 12-05 level');
+ scaled.setSoundSettings({sfxVolume:50});assert.equal(gains[0].gain.value,.325,'a sound already playing follows the new size');
  await scaled.playCue('click');assert.equal(gains[1].gain.value,.11);
  scaled.setSoundSettings({sfxVolume:'x'});assert.equal(gains[1].gain.value,.22,'an unreadable size falls back to 100 %');
  scaled.setSoundSettings({sfxVolume:0,voice:false});await scaled.playCue('hit');assert.equal(gains[0].gain.value,0);

@@ -16,15 +16,19 @@ let audio=null,owner=null,pending=[],lastSrc='',lastAt=0,waiting=null;
 const audible=()=>state.settings.sound&&state.settings.voice!==false&&!document.hidden;
 const otherVoice=()=>[...document.querySelectorAll('.npc-voice-control audio')].some(a=>!a.paused&&!a.ended);
 // The music plays at a quarter under a line ('voice' hold in sound.js). Films and concept clips hold it under their own names.
-export function stopVoiceLine(){pending=[];if(!audio)return;const a=audio;audio=null;owner=null;a.onended=a.onerror=a.onpause=null;a.pause();a.removeAttribute('src');a.load();releaseMusic('voice');}
+// A story film listens for 'voice-line' to lower its own sound under the line (story-film.js).
+const told=()=>{if(typeof Event==='function')globalThis.document?.dispatchEvent?.(new Event('voice-line'));};
+/** True while a recorded line is playing. */
+export const voiceSpeaking=()=>!!audio;
+export function stopVoiceLine(){pending=[];if(!audio)return;const a=audio;audio=null;owner=null;a.onended=a.onerror=a.onpause=null;a.pause();a.removeAttribute('src');a.load();releaseMusic('voice');told();}
 function start(src,el){
  if(!audible())return;
  // A browser refuses sound before the first tap or key press, so the title line waits for it instead of being lost.
  if(!soundUnlocked()){waiting=[src,el];return;}
  if(audio)stopVoiceLine();
- const a=new Audio(src);a.volume=.95;audio=a;owner=el;lastSrc=src;lastAt=Date.now();holdMusic('voice');
+ const a=new Audio(src);a.volume=.95;audio=a;owner=el;lastSrc=src;lastAt=Date.now();holdMusic('voice');told();
  // Ended, failed, refused or paused by the device: the hold always comes off.
- const next=()=>{if(audio!==a)return;audio=null;owner=null;releaseMusic('voice');const n=pending.shift();if(n&&n[1].isConnected)start(n[0],n[1]);};
+ const next=()=>{if(audio!==a)return;audio=null;owner=null;releaseMusic('voice');told();const n=pending.shift();if(n&&n[1].isConnected)start(n[0],n[1]);};
  a.onended=a.onerror=a.onpause=next;void a.play().catch(next);
 }
 /** Milliseconds left of the line now playing for `el` (or something inside it); 0 when none is playing. */
@@ -43,9 +47,12 @@ const seen=new WeakMap();
 // Villain bubbles fade out with a class instead of `hidden`.
 function visible(el){return el.isConnected&&!el.closest('[hidden]')&&el.getClientRects().length>0&&!(el.closest('.mv-say')&&!el.closest('.mv-say.show'));}
 function scan(){
- if(owner&&(!visible(owner)||(seen.get(owner)!==undefined&&!voiceFor(owner.textContent))))stopVoiceLine();
+ // A line whose text a modal (a story film, a resident) now covers stops, and covered text waits until the modal closes:
+ // the title line never runs into the intro film, and the ending captions never talk over the final film.
+ if(owner&&(!visible(owner)||covered(owner)||(seen.get(owner)!==undefined&&!voiceFor(owner.textContent))))stopVoiceLine();
  const found=[];
  for(const el of document.querySelectorAll(WATCH)){
+  if(covered(el))continue;
   const text=visible(el)?norm(el.textContent):'';
   if(seen.get(el)===text)continue;seen.set(el,text);
   const src=text&&voiceFor(text);
@@ -72,7 +79,9 @@ function after(src,el,until=Date.now()+2000){setTimeout(()=>{
 function waitFor(src,el,tries=0){setTimeout(()=>{if(!el.isConnected||tries>60)return;if(otherVoice())waitFor(src,el,tries+1);else start(src,el);},500);}
 // First input: once that tap or key press is over, say the line that was waiting if its text is still shown.
 // A tap on a start button leaves the screen or opens the intro film over it, and then the line is skipped.
-const covered=el=>[...document.querySelectorAll('dialog[open]')].some(d=>!d.contains(el));
+// Only a modal hides the page (a resident talk card opens without a backdrop and leaves the scene readable).
+const modalOpen=d=>{try{return d.matches(':modal');}catch{return true;}};
+const covered=el=>[...document.querySelectorAll('dialog[open]')].some(d=>!d.contains(el)&&modalOpen(d));
 function sayWaiting(){setTimeout(()=>{const w=waiting;waiting=null;if(w&&!audio&&visible(w[1])&&!covered(w[1])&&voiceFor(w[1].textContent)===w[0]&&!otherVoice())start(w[0],w[1]);},200);}
 function firstInput(){if(waiting)for(const up of ['pointerup','pointercancel','keyup'])document.addEventListener(up,sayWaiting,{once:true,capture:true});}
 let frame=0;
