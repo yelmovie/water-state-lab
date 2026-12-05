@@ -1,4 +1,4 @@
-import {holdMusic,releaseMusic} from './sound.js';
+import {holdMusic,releaseMusic,mediaGain,setMediaLevel} from './sound.js';
 import {speakLine,stopVoiceLine,voiceSpeaking} from './voice-lines.js';
 
 const films = {
@@ -42,9 +42,10 @@ export function playStoryFilm(kind,{muted=false,onFinish}={}) {
  function onVisibility(){if(document.hidden)video.pause();}
  // The films carry no speech (render-film.mjs mixes ambience, theme and effects only). While Bangul's line plays over one,
  // its sound drops to ×.7 over 0.25 s so the line stays 8–10 LU above the loud scenes (earshot: film -19…-28 LUFS per
- // caption, line -13.9 LUFS). iPad Safari ignores media volume, so there the film stays at full level.
- const FILM_DUCK=.7;let ramp=0;
- function level(to){cancelAnimationFrame(ramp);const from=video.volume,t0=performance.now();const step=now=>{if(closed)return;const k=Math.max(0,Math.min(1,(now-t0)/250));video.volume=from+(to-from)*k;if(k<1)ramp=requestAnimationFrame(step);};ramp=requestAnimationFrame(step);}
+ // caption, line -13.9 LUFS). The film joins the shared gain path when it opens (iPad Safari ignores media volume);
+ // where it cannot, the media volume glides instead.
+ const FILM_DUCK=.7;let ramp=0,filmLevel=1;
+ function level(to){if(to===filmLevel)return;filmLevel=to;cancelAnimationFrame(ramp);if(setMediaLevel(video,to,.25))return;const from=video.volume,t0=performance.now();const step=now=>{if(closed)return;const k=Math.max(0,Math.min(1,(now-t0)/250));video.volume=from+(to-from)*k;if(k<1)ramp=requestAnimationFrame(step);};ramp=requestAnimationFrame(step);}
  function onLine(){level(voiceSpeaking()?FILM_DUCK:1);}
  dialog.querySelector('[data-film="skip"]').onclick=finish;
  dialog.querySelector('[data-film="restart"]').onclick=()=>{
@@ -62,7 +63,7 @@ export function playStoryFilm(kind,{muted=false,onFinish}={}) {
  if(track){track.mode='hidden';track.addEventListener('cuechange',()=>{const cue=track.activeCues?.[0];if(cue&&!video.muted&&!video.paused)speakLine(cue.text,dialog,{queue:true});});}
  video.addEventListener('pause',()=>{if(!video.ended)stopVoiceLine();});
  // Both films carry their theme in their own sound, so the separate music stops instead of doubling.
- holdMusic('film','pause');video.muted=muted;video.src=film.src;
+ holdMusic('film','pause');video.muted=muted;video.src=film.src;mediaGain(video);
  dialog.showModal();dialog.querySelector('[data-film="skip"]').focus({preventScroll:true});start();
 }
 

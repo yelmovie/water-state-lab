@@ -1,5 +1,5 @@
 import {state} from './state.js';
-import {holdMusic,releaseMusic,soundUnlocked} from './sound.js';
+import {holdMusic,releaseMusic,soundUnlocked,setMediaLevel} from './sound.js';
 import {voiceLines} from './voice-lines-data.js';
 
 // Reads popup text aloud with the recorded ElevenLabs line whose words match exactly what is on screen.
@@ -26,7 +26,7 @@ function start(src,el){
  // A browser refuses sound before the first tap or key press, so the title line waits for it instead of being lost.
  if(!soundUnlocked()){waiting=[src,el];return;}
  if(audio)stopVoiceLine();
- const a=new Audio(src);a.volume=.95;audio=a;owner=el;lastSrc=src;lastAt=Date.now();holdMusic('voice');told();
+ const a=new Audio(src);setMediaLevel(a,.95);audio=a;owner=el;lastSrc=src;lastAt=Date.now();holdMusic('voice');told();
  // Ended, failed, refused or paused by the device: the hold always comes off.
  const next=()=>{if(audio!==a)return;audio=null;owner=null;releaseMusic('voice');told();const n=pending.shift();if(n&&n[1].isConnected)start(n[0],n[1]);};
  a.onended=a.onerror=a.onpause=next;void a.play().catch(next);

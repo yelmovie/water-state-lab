@@ -83,3 +83,16 @@ test('the voice switch alone stops and gates spoken lines; the effects switch no
  speakLine(mole,bubble);assert.equal(voices().length,before+1,'effects off: voices still speak');assert.equal(voices().at(-1).paused,false);
  stopVoiceLine();state.settings.sfx=true;sound.setSoundSettings({sound:false,sfx:true});
 });
+
+test('a spoken line and a film set their level through a gain node, which iPad Safari honours; other media keep plain volume',()=>{
+ sound.setSoundSettings({sound:true,bgm:true,sfx:true,voice:true,bgmVolume:40});state.settings.sound=true;state.settings.voice=true;
+ const count=gains.length;speakLine(mole,shown(mole));const line=voices().at(-1);
+ assert.equal(gains.length,count+1,'the line joins the shared context once');assert.equal(gains.at(-1).gain.value,.95);assert.equal(line.volume,1,'its media volume stays at full');
+ stopVoiceLine();
+ const film={src:'/assets/story/final.mp4',addEventListener(){}};
+ assert.equal(sound.setMediaLevel(film,.7,.25),true);assert.equal(gains.at(-1).gain.value,.7,'a film ducks under a line on the gain node');
+ assert.equal(sound.mediaGain(film),gains.at(-1),'an element is never connected twice');
+ const foreign={src:'https://cdn.example.com/clip.mp4',addEventListener(){}};
+ assert.equal(sound.setMediaLevel(foreign,.7),false);assert.equal(foreign.volume,.7,'media from another site keeps plain volume (no CORS)');
+ sound.setSoundSettings({sound:false});
+});

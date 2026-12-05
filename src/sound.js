@@ -125,6 +125,35 @@ function syncMusic(){
  }catch{/* Audio availability must never block an activity. */}
 }
 
+// Spoken lines and story films also set their level through a gain node, because iPad Safari ignores media volume.
+// An element joins the shared context once, only from this site and only while the context runs (or during a tap, which
+// lets it start): an element tied to a context that cannot start would stay silent. Otherwise it keeps el.volume.
+const mediaGains=new WeakMap();
+const sameOrigin=src=>{try{return new URL(src,globalThis.location?.href).origin===globalThis.location.origin;}catch{return /^\/(?!\/)/.test(src);}};
+/** The gain node that sets `el`'s level, or null when `el` keeps plain media volume. */
+export function mediaGain(el){
+ if(mediaGains.has(el))return mediaGains.get(el);
+ let gain=null;
+ try{
+  const ctx=audioContext();
+  if(ctx&&sameOrigin(el.currentSrc||el.src||'')&&(ctx.state==='running'||globalThis.navigator?.userActivation?.isActive)){
+   if(ctx.state!=='running')void ctx.resume().catch(()=>{});
+   gain=ctx.createGain();ctx.createMediaElementSource(el).connect(gain);gain.connect(ctx.destination);el.volume=1;
+   // A tap on play (after a hidden tab suspended the context) starts the context again.
+   el.addEventListener('play',()=>{if(ctx.state==='suspended')void ctx.resume().catch(()=>{});});
+  }
+ }catch{gain=null;}
+ mediaGains.set(el,gain);return gain;
+}
+/** Sets `el` to `level` (0–1): a gain glide over `seconds` where the element has a gain node, else plain media volume at once. */
+export function setMediaLevel(el,level,seconds=0){
+ const gain=mediaGain(el);
+ if(!gain){el.volume=Math.max(0,Math.min(1,level));return false;}
+ const t=context.currentTime;gain.gain.cancelScheduledValues?.(t);
+ if(seconds>0)gain.gain.setTargetAtTime(level,t,seconds/3);else gain.gain.setValueAtTime(level,t);
+ return true;
+}
+
 /** Settings controls keep BGM and SFX independent; sound is the master mute. */
 export function setSoundSettings(next={}){
  settings={...settings,...next};
@@ -140,7 +169,7 @@ export function setSoundSettings(next={}){
 /** Compatibility for the shared speaker button: mute or enable music, effects and voices together. */
 export function setSoundEnabled(value){
  const on=Boolean(value);setSoundSettings({sound:on,bgm:on,sfx:on,voice:on});
- if(!on&&context)void context.suspend().catch(()=>{});
+ if(context)void (on?context.resume():context.suspend()).catch(()=>{});
 }
 /** Holds the music back under `tag` until releaseMusic(tag): 'duck' for a spoken line, 'pause' for a story film or concept clip. */
 export function holdMusic(tag,mode='duck'){if(holds.get(tag)===mode)return;holds.set(tag,mode);syncMusic();}
@@ -209,11 +238,12 @@ export async function playCue(kind='click'){
 }
 
 if(typeof document!=='undefined'){
- const unlock=()=>{unlocked=true;syncMusic();};
+ // The first tap also starts the shared context, so lines and films can join their gain nodes even with the music off.
+ const unlock=()=>{unlocked=true;try{const ctx=audioContext();if(ctx?.state==='suspended'&&settings.sound)void ctx.resume().catch(()=>{});}catch{/* No audio device. */}syncMusic();};
  document.addEventListener('pointerdown',unlock,{once:true,capture:true});
  document.addEventListener('keydown',unlock,{once:true,capture:true});
  document.addEventListener('visibilitychange',()=>{
   if(hidden()){stopCue();music?.pause();if(context)void context.suspend().catch(()=>{});}
-  else syncMusic();
+  else{if(context?.state==='suspended'&&settings.sound)void context.resume().catch(()=>{});syncMusic();}
  });
 }
