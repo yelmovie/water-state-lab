@@ -1,3 +1,10 @@
+# 좌측 상단 홈·되돌아가기·지도 버튼 · 2026-12-11
+
+운영 배포: 커밋 `733b50f`·`c46d583` → Cloudflare Pages `69ddcde2`(https://water-state-lab.pages.dev/, `deploy.sh 06nav "6 waterchange" pages water-state-lab`). 운영 `src/screen-views.js`·`src/ui.js`·`src/guided-experience.css`·`/` 해시가 빌드와 같다(cmp MATCH).
+
+- 바꾼 것(공통 `_shared/NAV-BUTTONS-20261211.md`): `header()`에 지도 아이콘 버튼(`data-action="map"`, 「지도로 가기」, 본문 「지도로 돌아가기」와 같은 `go('map')`)을 홈·되돌아가기 뒤에 추가. 시작·지도 화면에는 없고 실험 1~10, 변신 모험 2D·3D, 엔딩에는 있다. `icon('map')` 추가(10번과 같은 모양). 실험 화면 제목 띠가 맨 윗줄에 놓이는 세 규칙의 왼쪽 여백을 버튼 한 칸만큼 늘려 안내 인물이 가려지지 않게 했다.
+- 검증: `npm run check`, `npm test` 340개(새 `tests/nav-buttons.test.mjs`), `npm run build`. 어사이드로 1280×720·1024×768·844×390에서 지도·실험 1·모험 2D/3D·엔딩, 실험 1~10 제목 띠 겹침 측정, 버튼 이동 확인. 스크린샷 `_scratch/nav-buttons-20261211/6/`.
+
 # 마지막 단계를 마치면 엔딩 영상 바로 자동 재생 · 2026-11-22 저녁
 
 운영 배포: 커밋 `1e66921` → Cloudflare Pages `bbebd63b`(https://water-state-lab.pages.dev/, `deploy.sh 06 "6 waterchange" pages water-state-lab`). 운영 `src/app.js`·`src/fieldwork.js`·`/` 해시가 빌드와 같다(cmp MATCH).
