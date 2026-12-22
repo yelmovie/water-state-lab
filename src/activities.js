@@ -2,6 +2,7 @@ import {measureView,measureAction,measureStatus,measureTask,bindMeasure} from '.
 import {inquiryView,enhanceInquiryView,handleInquiry,bindInquiry,cleanupInquiry,observationTime} from './inquiry.js';
 import {playCue} from './sound.js';
 import {state,save} from './state.js';
+import {pouringKey} from './scene-model.js';
 import * as ui from './ui.js';
 import {exampleWaterDrawing} from './drawing-records.js';
 import {benchMarkup,bindBench} from './freeze-bench.js';
@@ -62,7 +63,7 @@ export function handleActivity(action,ctx){if(handleInquiry(action,ctx))return t
  if(cmd==='next-3'&&!talkDone(a.freeze))return true;
  if(cmd.startsWith('next-')){next(Number(cmd.slice(5)),ctx);return true;}
  if(cmd==='go-7'){ctx.go(7);return true;}
- if(cmd.startsWith('observe-step-')){const i=Number(cmd.at(-1));if(i===1&&a.observe.pours.length===2||i===2&&a.observe.iceMoved)a.observe.step=i;}
+ if(cmd.startsWith('observe-step-')){const i=Number(cmd.at(-1));if(i===1&&a.observe.pours.length===2&&state.inquiry.pourCheck==='same'||i===2&&a.observe.iceMoved)a.observe.step=i;}
  else if(cmd==='wet-cloth'){
   const o=a.observe;if(o.step!==2||o.clothWet)return true;
   const finish=()=>{o.clothWet=true;o.time=0;change(ctx);};
@@ -125,7 +126,8 @@ export function bindActivity(n,ctx){cleanupActivity();const a=data();if([2,5,7,8
 
 export function getActivityProgress(n){const a=experimentActivities(n,state),s=({1:a.observe,2:a.sort,3:a.freeze,4:a.pipe,5:a.draw,6:a.compare,7:a.dew,8:a.explain})[n];let pairs=[],instruction='',hint='';
  if(n===1){pairs=[['두 그릇에 물 붓기',s.pours.length===2],['얼음 옮겨 비교',s.iceMoved],['물자국 변화 기록',activityReady(1,a)]];instruction=
-  s.step===0?(s.pours.length===2?'두 그릇의 물높이를 비교한 뒤 ‘얼음도 옮겨 보기’를 눌러 봐.'
+  s.step===0?(pouringKey(state.inquiry,s)?'물을 붓는 중이야. 그릇에 다 찰 때까지 지켜봐.'
+   :s.pours.length===2?(state.inquiry.pourCheck==='same'?'둘 다 100mL였어. ‘얼음도 옮겨 보기’를 눌러 봐.':'두 그릇에 담긴 물의 양을 비교해서 답을 골라 봐.')
    :s.pours.length===1?(s.pours.includes('tall')?'넓은'
    :'길쭉한')+' 그릇에도 ‘100mL 붓기’를 눌러 물을 담아 봐.'
    :'100mL 붓기를 눌러 물을 부어 봐. 왼쪽 주전자를 끌어도 돼.'):s.step===1?(s.iceMoved?'‘사라지는 물을 찾아보자’를 눌러 봐.'

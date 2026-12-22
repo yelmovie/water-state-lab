@@ -16,6 +16,8 @@ test('pouring guidance follows the next unfinished comparison and keeps the othe
   state.inquiry.pourTarget='wide';
   assert.doesNotMatch(activityView(1),/id="hold-pour" disabled/);
   state.activities.observe.pours.push('wide');state.inquiry.pours.wide=100;
+  assert.match(getActivityProgress(1).instruction,/물의 양을 비교/);
+  state.inquiry.pourCheck='same';
   assert.match(getActivityProgress(1).instruction,/얼음도 옮겨 보기/);
   state.activities.observe.step=1;state.activities.observe.iceMoved=true;
   assert.match(getActivityProgress(1).instruction,/사라지는 물을 찾아보자/);

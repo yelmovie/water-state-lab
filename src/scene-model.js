@@ -11,10 +11,17 @@ export function waterHeight(amount,width){return clampValue(amount,0,100)*160/10
 // The atlas beaker's inner walls and floor, as fractions measured from the art.
 export const beakerShell=(x,base,width,height)=>({left:x-width*.75,top:base-height*1.04,width:width*1.5,height:height*1.1});
 export const beakerInner=({left,top,width,height})=>({cx:left+width*.53,half:width*.285,ry:width*.057,floor:top+height*.868});
-export function pourInto(inquiry,observation,key,amount){
- if(!Object.hasOwn(vesselGeometry,key))return false;
+// Water on its way. It becomes an observation (pourInto) only once the learner has watched it arrive,
+// so the amount on screen, the record and the next instruction change together.
+export function pourAmount(inquiry,key,amount=pourServing){
+ if(!Object.hasOwn(vesselGeometry,key))return;
  inquiry.pourTarget=key;
  inquiry.pours[key]=clampValue(inquiry.pours[key]+Math.max(0,amount),0,pourServing);
+}
+export const pouringKey=(inquiry,observation)=>Object.keys(vesselGeometry).find(key=>inquiry.pours[key]>=pourServing&&!observation.pours.includes(key))??'';
+export function pourInto(inquiry,observation,key,amount){
+ if(!Object.hasOwn(vesselGeometry,key))return false;
+ pourAmount(inquiry,key,amount);
  if(inquiry.pours[key]>=pourServing&&!observation.pours.includes(key))observation.pours.push(key);
  return inquiry.pours[key]>=pourServing;
 }

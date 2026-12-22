@@ -4,7 +4,7 @@ import {cupSummarySeen,activityReady,experimentActivities,heatingTrial,nextSortC
 import {currentTrialValid,testCollector,stageLessons,observations} from './domain.js';
 import {funnelSeat} from './workshop-controls.js';
 import {icon,esc} from './ui.js';
-import {iceSeat} from './scene-model.js';
+import {iceSeat,pouringKey} from './scene-model.js';
 
 const gestures={
  drag:['끌어 놓기','hand'],tap:['눌러 고르기','check'],slide:['손잡이 밀기','arrow'],brush:['손가락으로 문지르기','hand'],
@@ -35,7 +35,12 @@ export function experimentMove(n,state,final){
  if(n===1){
   const s=a.observe;
   if(s.step===0){
-   if(s.pours.length===2)return move('compare','두 그릇의 물높이를 비교해 봐','둘 다 100mL인데 어느 쪽이 더 높이 찼어? 다 봤으면 얼음도 옮겨 봐.',actions('act-observe-step-1'));
+   const flying=pouringKey(q,s);
+   if(flying)return move('watch',`${flying==='tall'?'길쭉한':'넓은'} 그릇에 물을 붓는 중`,'물이 점선까지 찰 때까지 지켜봐. 주전자에 남은 물도 함께 줄어들어.',board);
+   // The amounts are compared (guided-flow 'pour-amount') before the unit's own changes begin.
+   if(s.pours.length===2)return q.pourCheck==='same'
+    ?{...move('next','같은 100mL, 물높이만 달랐어','그릇 모양이 달라도 물의 양은 그대로야. 이제 물이 얼고 녹을 때, 증발하고 끓을 때, 응결할 때는 무엇이 달라지는지 알아보자.',actions('act-observe-step-1')),lesson:true}
+    :move('compare','두 그릇의 물높이를 비교해 봐','그릇 위의 숫자와 물높이를 함께 살펴봐.',board);
    const tall=!s.pours.includes('tall');
    return move('pour',`${tall?'길쭉한':'넓은'} 그릇에 물 100mL를 담아 봐`,'100mL 붓기를 눌러. 그릇 위로 주전자를 끌어도 돼.',actions('ix-pour-next')+','+board,s.pours.length?[]:[[117,162,190,230]]);
   }

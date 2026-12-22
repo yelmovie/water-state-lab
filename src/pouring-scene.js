@@ -1,5 +1,5 @@
 import {state,save} from './state.js';
-import {vesselGeometry,pourServing,servingVolume,jugRemaining,pourWaterHeight,pourInto,pourComparison,beakerInner,clampValue as clamp} from './scene-model.js';
+import {vesselGeometry,pourServing,servingVolume,jugRemaining,pourWaterHeight,pourInto,pourAmount,pouringKey,pourComparison,beakerInner,clampValue as clamp} from './scene-model.js';
 import {addRecord} from './inquiry-model.js';
 import {playCue} from './sound.js';
 
@@ -180,6 +180,8 @@ export function createPouringScene(scene){
  const jugArt=createPourJug(scene,home.x,home.y);
  const jug=jugArt.image.setInteractive({useHandCursor:true});
  scene.input.setDraggable(jug);
+ // One pour at a time: the jug is busy until the water it is pouring has arrived.
+ if(pouringKey(q,o))jug.disableInteractive();
  scene.add.image(360,165,'pouring-water').setDisplaySize(720,330).setDepth(4);
  const guides=scene.add.graphics().setDepth(5),motion={tall:0,wide:0};
  let drew=false,hadStream=false,lastAmount=-1,lastAngle=0,dragPoint=null,shown={...home,angle:0};
@@ -194,16 +196,16 @@ export function createPouringScene(scene){
  const gapLabel=scene.text(gapX,0,'',18).setVisible(false);
  const remaining=document.getElementById('jug-remaining');
  const receiving=({x,y})=>names.find(key=>Math.abs(x-vesselGeometry[key].x)<vesselGeometry[key].width/2+35&&y<220);
- const record=()=>{
-  void playCue('pour');
+ const record=sound=>{
+  if(sound)void playCue('pour');
   addRecord(q,1,0,{kind:'pour',pours:structuredClone(q.pours)},'같은 양을 담은 물');
-  scene.cue(o.pours.length===2?'같은 양을 담았어! 두 그릇의 물높이를 비교해 봐.':'남은 반을 다른 그릇에도 부어 보자.');
+  scene.cue(o.pours.length===2?'두 그릇에 물을 다 담았어! 물의 양과 물높이를 비교해 봐.':'남은 반을 다른 그릇에도 부어 보자.');
  };
  jug.onMove=()=>{dragPoint={x:jug.x,y:jug.y};};
  jug.onRelease=()=>{
   const key=dragPoint&&receiving(dragPoint);
   dragPoint=null;
-  if(key&&q.pours[key]<pourServing){pourInto(q,o,key,pourServing);record();}
+  if(key&&q.pours[key]<pourServing){void playCue('pour');pourAmount(q,key);}
   save();scene.commit();
  };
  scene.tick=(time,dt)=>{
@@ -225,8 +227,7 @@ export function createPouringScene(scene){
   const aligned=lip&&(still||Math.hypot(from.x-lip.x,from.y-lip.y+16)<12);
   let changed=false,flow=false;
   if(manual&&key&&aligned&&q.pours[key]<pourServing){
-   flow=true;
-   if(pourInto(q,o,key,dt*.045))record();
+   flow=true;pourAmount(q,key,dt*.045);
   }
   for(const name of names){
    const targetAmount=q.pours[name],before=displayed[name];
@@ -236,6 +237,9 @@ export function createPouringScene(scene){
    if(rise>.001){changed=true;motion[name]=still?0:Math.min(1.5,motion[name]+rise*.16);}
    else motion[name]*=Math.exp(-dt/260);
   }
+  // The pour is recorded in the frame its water arrives, so the amount, the record and the next instruction change together.
+  const arrived=pouringKey(q,o);
+  if(arrived&&displayed[arrived]>=pourServing-.05){pourInto(q,o,arrived,0);record(flow);save();scene.commit();}
   const amount=jugRemaining(displayed);
   if(Math.abs(lastAmount-amount)>.08||Math.abs(lastAngle-shown.angle)>.004||amount===0&&lastAmount!==0){
    jugArt.paint(amount);lastAmount=amount;lastAngle=shown.angle;
@@ -278,7 +282,7 @@ export function createPouringScene(scene){
    if(mL===shownAmounts[name])continue;
    shownAmounts[name]=mL;amounts[name].setText(mL===pourServing?`물 ${mL}mL`:`${mL} / ${pourServing}mL`).setVisible(true);
   }
-  instruction.setText(complete?'물높이를 비교해 봐':streaming||flow?'같은 양을 붓는 중':o.pours.length?'다른 그릇에도 부어 봐':'그릇 위에 놓아 봐');
+  instruction.setText(complete?'물높이를 비교해 봐':pendingKey||flow?'같은 양을 붓는 중':o.pours.length?'다른 그릇에도 부어 봐':'그릇 위에 놓아 봐');
   if(remaining)remaining.textContent=String(Math.round(amount));
  };
 }

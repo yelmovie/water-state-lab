@@ -20,6 +20,7 @@ export function guidedQuestion(n,state,final=null){
   if(n===4&&c&&!currentNight(c)&&!fieldReady(4,c))return question('night-reason','통 위쪽에 물을 채우지 않은 공간을 남긴 까닭은 뭘까?',choices('guide-night-reason-',reasons.map(r=>[r.id,r.label])),c.selected?c.message:'사흘 밤 동안 통과 얼음이 어떻게 달라졌는지 떠올려 봐.');
   return null;
  }
+ if(n===1&&a.observe.step===0&&a.observe.pours.length===2&&q.pourCheck!=='same')return question('pour-amount','두 그릇에 담긴 물의 양은 어떨까?',choices('ix-pour-check-',[['tall','길쭉한 그릇이 더 많아'],['same','둘 다 100mL, 물높이만 달라'],['wide','넓은 그릇이 더 많아']]),q.pourCheck?'그릇 위의 숫자를 다시 읽어 봐. 물이 높이 찼다고 양도 더 많을까?':'그릇 위의 숫자와 물높이를 함께 살펴봐.');
  if(n===2){
   const card=sortCards.find(c=>!a.sort.placed[c.id]);
   if(card&&q.sortProof===card.id)return question('sort-'+card.id,`${card.name}은 어떤 상태일까?`,choices('ix-sort-answer-',[['solid','고체'],['liquid','액체'],['gas','기체']]),'앞에서 관찰한 모양과 흐르는 모습을 떠올려 봐.');
