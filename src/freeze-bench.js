@@ -62,7 +62,7 @@ function sample({t,i},s,open){
 function benchLine(s,done){
  if(done)return `물 ${s.trials[s.chosen].fill}만큼 담으니 얼어도 위쪽에 공간이 남았어. 이 기록으로 마을의 물통도 지켜 보자!`;
  const t=s.trials.at(-1);
- return t?results[pipeTrial(t.fill).risk].line:'같은 시험관에서 물의 양만 바꿔 볼 거야. 물을 채우지 않은 공간은 얼린 뒤에 어떻게 달라질까?';
+ return t?results[pipeTrial(t.fill).risk].line:'물의 양만 바꿔 얼려 볼 거야. 위쪽 빈 공간은 어떻게 달라질까?';
 }
 export function benchMarkup(s,done){
  const fill=benchFill(s.fill),open=canMark(s.trials),shelf=shelfTrials(s.trials),target=open?null:s.trials.length&&!s.trials.some(t=>t.safe)?80:95;
@@ -76,7 +76,7 @@ export function benchMarkup(s,done){
  <div class="bench-freezer-inside"><div class="bench-freezer-frame">${freezerArt()}<div class="bench-freezer-display" data-bench-temperature>준비</div><div class="bench-chamber-tube">${tubeArt('bench-clip-chamber',fill)}</div><span class="bench-freeze-progress" aria-hidden="true"></span></div></div>
  <button type="button" class="activity-button bench-run" data-bench-run>${fill}만큼 담아 얼리기</button><p class="bench-tip" data-bench-freezer-note>시험관을 끌어 넣어도 돼</p></div>
  <div class="bench-zone bench-shelf" aria-label="얼린 시험관 선반"><h2 class="bench-zone-title"><span>3</span>얼리기 전·후 비교</h2>
- ${shelf.length?`<div class="bench-rack" style="--count:${shelf.length}">${shelf.map(x=>sample(x,s,open)).join('')}</div>`:'<div class="bench-empty"><span aria-hidden="true"></span><b>얼린 시험관을 놓는 곳</b><p>가득 담은 물과 덜 담은 물을<br>나란히 비교해 보자</p></div>'}
+ ${shelf.length?`<div class="bench-rack" style="--count:${shelf.length}">${shelf.map(x=>sample(x,s,open)).join('')}</div>`:'<div class="bench-empty"><span aria-hidden="true"></span><b>얼린 시험관을 놓는 곳</b></div>'}
  <p class="bench-tip bench-legend"><i aria-hidden="true"></i>점선은 얼리기 전 물높이야</p></div>
  <div class="bench-foot"><div class="bench-feedback"><p class="activity-status" aria-live="polite">${benchLine(s,done)}</p><small class="bench-gate">${done?'다음 · 한파가 온다: 실험에서 찾은 물의 양으로 마을의 물통을 채워 보자.':open?'얼음 위에 남은 공간을 비교하고, 넉넉한 쪽을 눌러 봐.':'두 조건을 얼린 뒤, 얼음 위에 공간이 5눈금 이상 남은 시험관을 찾아 봐.'}</small></div>
  <details class="science-detail"><summary>모형 안내</summary><p>물을 덜 담으면 위쪽에 물을 채우지 않은 공간이 생겨. 물이 얼면 부피가 커져 이 공간이 줄어들어. 눈금은 비교를 위한 가상 값이고, 얼음 위에 5눈금 이상 남으면 넉넉한 것으로 보는 모형이야. 실제 용기를 얼리는 실험은 선생님과 함께 해.</p></details>

@@ -50,7 +50,7 @@
 .run-jump{width:104px;height:104px;border-radius:50%;background:#176c63}
 .run-act:active:not(:disabled),.run-jump:active{box-shadow:none;translate:0 4px}
 
-.run-card,.run-hint,.run-done{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 32px));max-height:calc(100% - 150px);overflow:auto;padding:20px 24px;border:2px solid #fff;border-radius:22px;background:#f7fff4f7;box-shadow:0 14px 40px #1d4a5733;z-index:7}
+.run-card,.run-hint,.run-done{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 32px));max-height:calc(100% - 150px);overflow:auto;padding:20px 24px;border:2px solid #fff;border-radius:22px;background:#f7fff4;box-shadow:0 14px 40px #1d4a5733;z-index:7}
 .run-card h2,.run-done h2{margin:0 0 8px;font-size:24px}
 .run-card ul,.run-done ul{margin:0 0 14px;padding-left:22px;font-size:18px;line-height:1.55}
 .run-card p{font-size:18px}

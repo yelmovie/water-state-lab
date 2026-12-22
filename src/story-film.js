@@ -1,5 +1,5 @@
 import {holdMusic,releaseMusic,mediaGain,setMediaLevel} from './sound.js';
-import {speakLine,stopVoiceLine,voiceSpeaking} from './voice-lines.js';
+import {speakLine,stopVoiceLine,voiceSpeaking,lineLeft} from './voice-lines.js';
 
 const films = {
  intro: {src:'/assets/story/intro.mp4', captions:'/assets/story/intro.vtt', title:'방울이의 부탁', poster:'/assets/story/intro.webp',
@@ -54,7 +54,8 @@ export function playStoryFilm(kind,{muted=false,onFinish}={}) {
  };
  dialog.addEventListener('cancel',event=>{event.preventDefault();finish();});
  dialog.addEventListener('close',finish,{once:true});
- video.addEventListener('ended',finish,{once:true});
+ // The last caption's line can outrun the picture (final: ~1 s): hold the last frame until it is said, at most 3 s.
+ video.addEventListener('ended',()=>{const left=lineLeft(dialog);if(left>0)setTimeout(finish,Math.min(left,3000)+120);else finish();},{once:true});
  video.addEventListener('playing',()=>message(''));
  video.addEventListener('error',()=>{if(!closed)message('영상을 불러오지 못했어. 다시 보거나 건너뛸 수 있어.');});
  document.addEventListener('visibilitychange',onVisibility);document.addEventListener('voice-line',onLine);

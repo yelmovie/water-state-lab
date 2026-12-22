@@ -37,7 +37,7 @@ export function finalView(){
  const d=f.diagnosis,w=d.working,r=d.tests.at(-1),display={...w,selected:'funnel',trials:r?[r]:[]};
  const flowReady=f.connected&&d.resolved,transfer=coreTransfer(f,w);
  const heading=flowReady?(f.tested?'코어에 물이 도착했어!':!transfer.downhill?'코어 입구를 낮춰 봐':'밸브를 돌려 물길을 열어 봐'):'원인을 찾아 고쳐 봐';
- const status=f.tested?'물이 열린 밸브를 지나 더 낮은 코어 입구에 도착했어! 도착한 물로 코어를 깨워 줘.':r?(r.generated===0?'새 물방울이 생기지 않아.':r.collected<60?'중간에 새는 물이 있어.':d.resolved?'장치가 다시 물을 모았어.':'물길은 좋아졌어. 원인과 증거도 확인해 줘.'):'먼저 시험하고 물방울을 살펴봐.';
+ const status=f.tested?'물이 열린 밸브를 지나 더 낮은 코어 입구에 도착했어!':r?(r.generated===0?'새 물방울이 생기지 않아.':r.collected<60?'중간에 새는 물이 있어.':d.resolved?'장치가 다시 물을 모았어.':'물길은 좋아졌어. 원인과 증거도 확인해 줘.'):'먼저 시험하고 물방울을 살펴봐.';
  const causes=`<div class="diagnosis-choices"><div role="group" aria-label="고장 원인">${btn('냉각 문제','diagnose-cooling',d.hypothesis==='cooling'?'selected':'')}${btn('연결 문제','diagnose-connection',d.hypothesis==='connection'?'selected':'')}</div></div>`;
  const needsBaseline=d.processVersion===3&&!d.tests.length;
  const connection=`<div class="core-connect-step">${btn('코어에 연결','connect-core','primary',!d.resolved)}${d.resolved?'':`<span>${needsBaseline?'먼저 장치 시험을 눌러 봐':!d.hypothesis||d.hypothesis!==d.fault?'고장 원인을 고르면 다음으로 갈 수 있어':'고친 장치를 시험하면 연결할 수 있어'}</span>`}</div>`;
@@ -45,7 +45,7 @@ export function finalView(){
  const flow=f.tested?btn('도착한 물로 코어 깨우기','core-activate','primary wide'):`<div class="core-flow-controls" aria-label="코어로 물 보내기">
  <div class="core-height-control"><strong>1. 입구 낮추기</strong><div class="core-height-buttons">${btn('↓ 낮추기','core-lower','secondary',transfer.height<=25)}${btn('↑ 올리기','core-raise','secondary',transfer.height>=95)}</div><details class="core-height-fine"><summary>높이 미세 조절</summary>${range('core-inlet-height','코어 입구 높이',transfer.height,25,95,5)}</details></div>
  <div class="core-valve-step"><strong>2. 밸브 열기</strong><button type="button" class="core-valve-control" data-action="${f.valve?'core-close-valve':'core-open-valve'}"><img src="/assets/learning/experiment-props-20261107/valve.webp" alt="" style="transform:rotate(${f.valve*2.7}deg)"><span>${f.valve?'열렸어 · 닫기':'밸브 열기'}</span></button></div>
- <div class="core-send-step"><strong>3. 물 보내기</strong>${btn('물 보내기','test-core','primary',!transfer.canFlow)}<span class="core-flow-hint" role="status">${!transfer.downhill?'입구를 물통의 물높이보다 낮춰 봐':!f.valve?'이제 밸브를 열어 봐':'준비됐어! 물이 가는 길을 지켜봐'}</span></div></div>`;
+ <div class="core-send-step"><strong>3. 물 보내기</strong>${btn('물 보내기','test-core','primary',!transfer.canFlow)}<span class="core-flow-hint" role="status">${!transfer.downhill?'1번부터 차례로 해 봐':!f.valve?'이제 밸브를 열어 봐':'준비됐어! 물이 가는 길을 지켜봐'}</span></div></div>`;
  return `<div class="experiment-layout final-layout ${d.resolved?'diagnosis-done':''}">
  <div class="lab-stage"><span class="stage-tag">${preview?'선생님 미리보기 · 예시 장치':'내가 만든 장치'} · ${f.tested?'코어까지 물이 도착했어':d.resolved?'고친 장치로 물을 모았어':'물이 코어에 도착하지 않아'}</span>
  ${workshopSVG(display,true)}${workshopPartKey()}<div class="observation-strip" role="status">${status}</div>${r?`<p class="diagnosis-readout">모은 물 ${r.collected} · 새는 물 ${r.lost}</p>`:''}${flowReady?'':causes}</div>

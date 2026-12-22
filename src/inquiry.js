@@ -113,7 +113,7 @@ export function handleInquiry(action,ctx){if(!action.startsWith('ix-'))return fa
   pourAmount(i,k);
   if(!staged)settlePour(k);
  }
- else if(c.startsWith('pour-check-')){const v=c.slice(11);if(!['tall','same','wide'].includes(v)||s.observe.pours.length<2||pouringKey(i,s.observe))return true;i.pourCheck=v;if(v==='same'){toast('맞아! 둘 다 100mL야. 그릇 모양 때문에 물높이만 달라.');void playCue('success');}else{toast('그릇 위의 숫자를 다시 읽어 봐.');void playCue('error');}}
+ else if(c.startsWith('pour-check-')){const v=c.slice(11);if(!['tall','same','wide'].includes(v)||s.observe.pours.length<2||pouringKey(i,s.observe))return true;i.pourCheck=v;if(v==='same'){toast('맞아! 둘 다 100mL야.');void playCue('success');}else void playCue('error');}
  else if(c.startsWith('sort-card-')){i.hiddenProof='';i.sortProof=c.slice(10);}
  else if(c.startsWith('sort-place-')){const k=i.sortProof||nextSortCard(s.sort).id;i.sortDraft[k]=c.slice(11);}
  else if(c.startsWith('sort-answer-')||c==='sort-check'){const k=i.sortProof||nextSortCard(s.sort).id,card=sortCards.find(c=>c.id===k);if(c.startsWith('sort-answer-'))i.sortDraft[k]=c.slice(12);if(i.sortDraft[k]===card.type){s.sort.placed[k]=card.type;i.sortProof='';toast(card.proof);void playCue('success');}else{toast('관찰 카드를 다시 눌러 봐. 옮기기 전과 뒤의 모습을 보고, 고른 칸의 설명과 비교해 봐.');void playCue('error');}}
