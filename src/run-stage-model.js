@@ -3,7 +3,7 @@
 // drop-adventure-model.js still decides every change of form and every gate, exactly as in the 2D screen.
 import {expeditions,restoreAdventure,adventureMove} from './drop-adventure-model.js';
 
-/** Ice, water and vapour all run and jump with these same numbers. Only the gates tell the forms apart. */
+/** Speed, jump and reach shared by every form. FORM below holds the few numbers that differ. */
 export const RUN={speed:5.6,depthSpeed:4.2,accel:40,airAccel:26,gravity:26,jump:9.6,halfW:.68,height:1.1,coyote:.1,buffer:.14,substeps:5,maxDt:.05,halfZ:3,fallDepth:3.4,level:3,deviceSpan:5.6,padHalf:1.1,valveReach:1.4};
 export const RUN_ACTIONS={heat:'warm',cool:'cool',valve:'space',gate:'move'};
 export const RUN_PLACES=[
@@ -14,6 +14,15 @@ export const RUN_PLACES=[
  {name:'물길 공방',art:'/assets/v2/lab-workshop.webp',crop:.58,stone:0xdbe4ed,water:0xb8dfff}
 ];
 const FLOOR=1.2,EDGE=1e-4;
+/** What each form is like on the path: water lies flat, vapour is wide and floats up slowly, ice is solid enough to float. */
+export const FORM={ice:{height:1.1,gravity:RUN.gravity},water:{height:.45,gravity:RUN.gravity},vapor:{height:1.4,gravity:13.5}};
+/** Between the plates and every gate stands one branch that only the form this gate needs gets through. */
+export const BRANCH={
+ water:{kind:'slot',name:'낮은 틈',sign:'흐르는 모습만 지나가요',stop:'틈이 너무 낮아서 지나갈 수 없어.'},
+ vapor:{kind:'ledge',name:'높은 턱',sign:'떠오르는 모습만 넘어가요',stop:'턱이 너무 높아서 넘어갈 수 없어.'},
+ ice:{kind:'pool',name:'물웅덩이',sign:'물 위에 뜨는 모습만 건너요',stop:'입구가 낮아서 들어갈 수 없어.',mixed:'웅덩이에 섞여 버렸어.'}
+};
+const WALLS=new Set(['slot','ledge','roof']);
 
 /** Rule connection: one stage event becomes one existing adventure action, nothing more. */
 export function runMove(adventure,kind){
@@ -40,19 +49,19 @@ export function adventureMode({webgl=false,reduced=false,admin=false,choice=null
  return admin?'2d':'3d';
 }
 
-// Obstacles between gates. A stretch that is walked as invisible vapour stays gentle.
+// Obstacles between gates. Each gate's branch took the place of one jump-only step or mole.
 const PLAN=[
- [['step'],['gap']],
- [['step','gap'],['bridge:front']],
- [['gap','stairs','mole'],['step']],
- [['step'],['stepping','mole']],
- [['step','gap'],['bridge:back','mole'],['step']]
+ [[],['gap']],
+ [['gap'],['bridge:front']],
+ [['gap','stairs'],[]],
+ [[],['stepping']],
+ [['gap'],['bridge:back'],[]]
 ];
 const rise=gate=>gate.scene==='air'?RUN.level:gate.scene==='condenser'?-RUN.level:0;
 const causeway=(x,y)=>({x0:x,x1:x+15,join:x+9,y});
 
 export function buildCourse(chapter){
- const mission=expeditions[chapter],boxes=[],segments=[],moles=[],lanes=[];
+ const mission=expeditions[chapter],boxes=[],segments=[],moles=[],lanes=[],branches=[];
  let y=0,low=0;for(const gate of mission.gates){y+=rise(gate);low=Math.min(low,y);}
  y=-low;let x=0;
  const add=(kind,x0,x1,y0,y1,z0=-RUN.halfZ,z1=RUN.halfZ)=>boxes.push({kind,x0,x1,y0,y1,z0,z1});
@@ -73,33 +82,44 @@ export function buildCourse(chapter){
   }
   const station={x:x+1,y,z:0},pads={heat:{x:x+3.4,z:-1.5},cool:{x:x+3.4,z:1.5}},valve=gate.space?{x:x+6.4,z:-2.1}:null;
   floor(x,x+9);x+=9;
+  const branch={...BRANCH[gate.phase],phase:gate.phase,segment:index,x0:x,y};
+  if(branch.kind==='slot'){floor(x,x+8);add('slot',x+2.8,x+5.2,y+.8,y+3.6);add('post',x+2.8,x+5.2,y,y+.8,-RUN.halfZ-.35,-RUN.halfZ);branch.mid=x+4;branch.top=y+3.6;x+=8;}
+  if(branch.kind==='ledge'){floor(x,x+9);add('ledge',x+3,x+5.5,y,y+2.6);branch.mid=x+4.25;branch.top=y+2.6;x+=9;}
+  if(branch.kind==='pool'){
+   floor(x,x+2.5);boxes.push({kind:'pool',only:'ice',x0:x+2.5,x1:x+8.5,y0:y-FLOOR,y1:y,z0:-RUN.halfZ,z1:RUN.halfZ});floor(x+8.5,x+11);
+   // A low entrance over the start of the puddle: ice and water fit under it, wide vapour does not.
+   add('roof',x+2,x+4.4,y+1.25,y+3.6);add('post',x+2,x+4.4,y,y+1.25,-RUN.halfZ-.35,-RUN.halfZ);
+   branch.mid=x+5.5;branch.top=y+3.6;x+=11;
+  }
+  branch.x1=x;branches.push(branch);
   boxes.push({kind:'gate',gate:index,x0:x,x1:x+.5,y0:-99,y1:99,z0:-RUN.halfZ,z1:RUN.halfZ});
   const next=y+rise(gate);
-  segments.push({index,gate,level:y,checkpoint,station,pads,valve,gateX:x,exit:{x:x+RUN.deviceSpan+1.4,y:next,z:0}});
+  segments.push({index,gate,level:y,checkpoint,station,pads,valve,branch,gateX:x,exit:{x:x+RUN.deviceSpan+1.4,y:next,z:0}});
   x+=RUN.deviceSpan;y=next;
  });
  const exit=chapter<expeditions.length-1?causeway(x+5.5,y):null;
  let length=x+9;
  floor(x,exit?.x0??length);
  if(exit){layCauseway(exit);length=exit.x1+7;add('next-bank',exit.x1,length,y-FLOOR,y);}
- return {chapter,boxes,segments,moles,lanes,entry,exit,finish:{x:x+1.4,y,z:0},length,minY:Math.min(...boxes.filter(b=>b.kind!=='gate').map(b=>b.y1))};
+ return {chapter,boxes,segments,moles,lanes,branches,entry,exit,finish:{x:x+1.4,y,z:0},length,minY:Math.min(...boxes.filter(b=>b.kind!=='gate').map(b=>b.y1))};
 }
 
 export function createRunner(course,adventure){
  const s=restoreAdventure(adventure),at=s.done?course.finish:course.segments[s.gate].checkpoint;
  const x=course.entry&&!s.done&&s.gate===0&&s.steps===0&&s.mistakes===0?course.entry.join:at.x;
- return {x,y:at.y,z:at.z,vx:0,vy:0,vz:0,grounded:true,coyote:0,buffer:0,facing:1,checkpoint:{...at},armed:true,transit:null,stun:0,safe:0,time:0,falls:0};
+ return {x,y:at.y,z:at.z,vx:0,vy:0,vz:0,grounded:true,coyote:0,buffer:0,facing:1,checkpoint:{...at},armed:true,transit:null,stun:0,safe:0,time:0,falls:0,wall:null};
 }
 
-const solid=(box,openGates)=>box.kind!=='gate'||box.gate>=openGates;
-const overlaps=(r,b)=>r.x+RUN.halfW>b.x0+EDGE&&r.x-RUN.halfW<b.x1-EDGE&&r.z+RUN.halfW>b.z0+EDGE&&r.z-RUN.halfW<b.z1-EDGE&&r.y+RUN.height>b.y0+EDGE&&r.y<b.y1-EDGE;
+// A closed gate is a wall; the puddle holds up only ice.
+const solid=(box,openGates,phase)=>box.kind==='gate'?box.gate>=openGates:!box.only||box.only===phase;
+const overlaps=(r,b,tall)=>r.x+RUN.halfW>b.x0+EDGE&&r.x-RUN.halfW<b.x1-EDGE&&r.z+RUN.halfW>b.z0+EDGE&&r.z-RUN.halfW<b.z1-EDGE&&r.y+tall>b.y0+EDGE&&r.y<b.y1-EDGE;
 const approach=(value,target,amount)=>value<target?Math.min(target,value+amount):Math.max(target,value-amount);
 export const moleDepth=(mole,time)=>mole.range*Math.sin(time*mole.speed/mole.range+mole.phase);
 
-/** Highest surface under a point, for the round shadow and for looking one step ahead. */
-export function groundBelow(course,x,z,y=Infinity){
+/** Highest surface under a point, for the round shadow and for looking one step ahead. A form that sinks sees through the puddle. */
+export function groundBelow(course,x,z,y=Infinity,phase=null){
  let top=-Infinity;
- for(const b of course.boxes)if(b.kind!=='gate'&&x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1&&b.y1<=y+.05&&b.y1>top)top=b.y1;
+ for(const b of course.boxes)if(b.kind!=='gate'&&(!phase||!b.only||b.only===phase)&&x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1&&b.y1<=y+.05&&b.y1>top)top=b.y1;
  return top;
 }
 
@@ -143,24 +163,31 @@ export function stepRunner(r,course,adventure,input,dt){
   if(k>=1){const next=course.segments[seg.index+1]?.checkpoint??course.finish;r.transit=null;Object.assign(r,next);r.checkpoint={...next};r.grounded=true;r.armed=true;events.push({type:'arrived',segment:seg.index});}
   return events;
  }
- const s=restoreAdventure(adventure),openGates=s.done?Infinity:s.gate,seg=s.done?null:course.segments[s.gate];
+ const s=restoreAdventure(adventure),openGates=s.done?Infinity:s.gate,seg=s.done?null:course.segments[s.gate],form=FORM[s.phase]??FORM.water;
  if(input.jump)r.buffer=RUN.buffer;
  const held=r.stun>0,ix=held?0:Math.sign(input.x||0),iz=held?0:Math.sign(input.z||0);
  if(ix)r.facing=ix;
- const h=dt/RUN.substeps;let touched=null,landed=0;
+ const h=dt/RUN.substeps;let touched=null,wall=null,landed=0;
+ if(r.wall!==null&&r.x<r.wall-1.5)r.wall=null;
  for(let i=0;i<RUN.substeps;i++){
   const rate=(held?.25:1)*(r.grounded?RUN.accel:RUN.airAccel)*h;
   r.vx=approach(r.vx,ix*RUN.speed,rate);r.vz=approach(r.vz,iz*RUN.depthSpeed,rate);
   r.coyote=r.grounded?RUN.coyote:r.coyote-h;r.buffer-=h;r.stun-=h;r.safe-=h;
   if(r.buffer>0&&r.coyote>0&&!held){r.vy=RUN.jump;r.grounded=false;r.coyote=0;r.buffer=0;events.push({type:'jump'});}
-  r.vy=Math.max(-30,r.vy-RUN.gravity*h);
+  r.vy=Math.max(-30,r.vy-form.gravity*h);
   r.x=Math.max(RUN.halfW,Math.min(course.length-RUN.halfW,r.x+r.vx*h));
-  for(const b of course.boxes)if(solid(b,openGates)&&overlaps(r,b)){r.x=r.vx>0?b.x0-RUN.halfW:b.x1+RUN.halfW;if(b.kind==='gate'&&r.vx>0)touched=b;r.vx=0;}
+  for(const b of course.boxes)if(solid(b,openGates,s.phase)&&overlaps(r,b,form.height)){r.x=r.vx>0?b.x0-RUN.halfW:b.x1+RUN.halfW;if(r.vx>0){if(b.kind==='gate')touched=b;if(WALLS.has(b.kind))wall=b;}r.vx=0;}
+  // Vapour pressed against the high ledge floats up over it.
+  if(wall?.kind==='ledge'&&s.phase==='vapor'&&r.grounded)r.buffer=RUN.buffer;
   r.z=Math.max(-RUN.halfZ+RUN.halfW,Math.min(RUN.halfZ-RUN.halfW,r.z+r.vz*h));
-  for(const b of course.boxes)if(solid(b,openGates)&&overlaps(r,b)){r.z=r.vz>0?b.z0-RUN.halfW:b.z1+RUN.halfW;r.vz=0;}
+  for(const b of course.boxes)if(solid(b,openGates,s.phase)&&overlaps(r,b,form.height)){r.z=r.vz>0?b.z0-RUN.halfW:b.z1+RUN.halfW;r.vz=0;}
   const falling=r.vy;r.y+=r.vy*h;r.grounded=false;
-  for(const b of course.boxes)if(solid(b,openGates)&&overlaps(r,b)){if(r.vy<=0){r.y=b.y1;r.grounded=true;landed=Math.min(landed,falling);}else r.y=b.y0-RUN.height;r.vy=0;}
+  for(const b of course.boxes)if(solid(b,openGates,s.phase)&&overlaps(r,b,form.height)){if(r.vy<=0){r.y=b.y1;r.grounded=true;landed=Math.min(landed,falling);}else r.y=b.y0-form.height;r.vy=0;}
  }
+ // A form that the branch does not let through is stopped once per try; vapour at the ledge is not stopped, it floats.
+ if(wall&&r.wall===null&&!(wall.kind==='ledge'&&s.phase==='vapor')){r.wall=wall.x0;events.push({type:'blocked',kind:wall.kind,segment:seg?.index??-1});}
+ const pool=course.boxes.find(b=>b.kind==='pool'&&b.only!==s.phase&&r.x>b.x0&&r.x<b.x1&&r.y<b.y1-1);
+ if(pool){events.push({type:'fell',into:'pool',at:{x:r.x,y:pool.y1,z:r.z}});Object.assign(r,r.checkpoint,{vx:0,vy:0,vz:0,grounded:true,stun:0,armed:true,wall:null});r.falls++;return events;}
  if(landed<-4)events.push({type:'land'});
  if(r.y<course.minY-RUN.fallDepth){Object.assign(r,r.checkpoint,{vx:0,vy:0,vz:0,grounded:true,stun:0,armed:true});r.falls++;events.push({type:'fell'});return events;}
  if(seg){

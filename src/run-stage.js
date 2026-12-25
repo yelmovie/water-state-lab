@@ -2,7 +2,7 @@
 // Three.js loads only when this screen opens. Every change of form and every gate is still
 // decided by drop-adventure-model.js through runMove(); this file draws and reports.
 import {expeditions,phaseName,restoreAdventure} from './drop-adventure-model.js';
-import {RUN,RUN_PLACES,runMove,runHint,buildCourse,createRunner,stepRunner,runZone,groundBelow,beginTransit,bounce,moleDepth,transitPoint} from './run-stage-model.js';
+import {RUN,RUN_PLACES,BRANCH,runMove,runHint,buildCourse,createRunner,stepRunner,runZone,groundBelow,beginTransit,bounce,moleDepth,transitPoint} from './run-stage-model.js';
 import {bindDirectionPad,mapKeyDirection} from './map-controls.js';
 import {esc,btn,icon} from './ui.js';
 import {playCue,footstep,stopFootstep} from './sound.js';
@@ -68,7 +68,8 @@ function start(THREE,root,state,ctx,{devices,phaseDescriptions,art,companion,adv
  const stoneTop=tiled(picture('/assets/run-stage/path-tile.webp')),stoneSide=tiled(picture('/assets/run-stage/pier-tile.webp'));
  const topMat=new THREE.MeshLambertMaterial({map:stoneTop,color:place.stone}),sideMat=new THREE.MeshLambertMaterial({map:stoneSide}),stepMat=new THREE.MeshLambertMaterial({map:stoneTop,color:place.stone}),bridgeMat=new THREE.MeshLambertMaterial({map:stoneTop,color:0xc9965f});
  stepMat.color.multiply(new THREE.Color(0xf3d7a8));
- const causewayMat=new THREE.MeshLambertMaterial({map:stoneTop,color:0xe4c697});
+ const causewayMat=new THREE.MeshLambertMaterial({map:stoneTop,color:0xe4c697}),poolMat=new THREE.MeshLambertMaterial({color:0x5bbfd6});
+ const culvertWall=new THREE.MeshLambertMaterial({map:picture('/assets/run-stage/culvert-wall.webp')}),culvertMouth=new THREE.MeshLambertMaterial({map:picture('/assets/run-stage/culvert-mouth.webp')});
  const bankMat=nextPlace?new THREE.MeshLambertMaterial({map:stoneTop,color:nextPlace.stone}):null;
  function block(x0,x1,y0,y1,z0,z1,top=topMat,side=sideMat){
   const w=x1-x0,h=y1-y0,d=z1-z0,geo=new THREE.BoxGeometry(w,h,d),uv=geo.attributes.uv;
@@ -82,6 +83,19 @@ function start(THREE,root,state,ctx,{devices,phaseDescriptions,art,companion,adv
   else if(b.kind==='step')block(b.x0,b.x1,b.y0,b.y1,b.z0,b.z1,stepMat,sideMat);
   else if(b.kind==='causeway')block(b.x0,b.x1,waterY-.6,b.y1,b.z0,b.z1,causewayMat,sideMat);
   else if(b.kind==='next-bank')block(b.x0,b.x1,waterY-.6,b.y1,b.z0,b.z1,bankMat,sideMat);
+  else if(b.kind==='slot'||b.kind==='roof'||b.kind==='ledge'||b.kind==='post'){
+   block(b.x0,b.x1,b.y0,b.y1,b.z0,b.z1,b.kind==='post'?sideMat:stepMat,sideMat);
+   // A low entrance faces the camera as a painted stone lintel. Under the water's slot the gap is a dark tunnel mouth the drop flows into.
+   const face=(mat,y0,y1)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(b.x1-b.x0,y1-y0),mat);m.position.set((b.x0+b.x1)/2,(y0+y1)/2,b.z1+.01);scene.add(m);};
+   if(b.kind==='slot'||b.kind==='roof')face(culvertWall,b.y0,b.y1);
+   if(b.kind==='slot')face(culvertMouth,groundBelow(course,(b.x0+b.x1)/2,0,b.y0-.01),b.y0);
+  }
+  else if(b.kind==='pool'){
+   // A deep basin under a painted puddle: ice stands on the surface, any other form sinks out of sight.
+   block(b.x0,b.x1,waterY-.6,b.y1-.14,b.z0,b.z1,poolMat,sideMat);
+   const puddle=new THREE.Mesh(new THREE.PlaneGeometry(b.x1-b.x0+.6,b.z1-b.z0+.4).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:picture('/assets/run-stage/puddle.webp'),transparent:true,alphaTest:.1}));
+   puddle.position.set((b.x0+b.x1)/2,b.y1-.1,(b.z0+b.z1)/2);scene.add(puddle);
+  }
   else block(b.x0,b.x1,waterY-.6,b.y1,b.z0,b.z1);
  }
  const railMat=new THREE.MeshLambertMaterial({color:0xa28251});
@@ -169,6 +183,7 @@ function start(THREE,root,state,ctx,{devices,phaseDescriptions,art,companion,adv
   }
   if(gate.scene==='condenser'){pier=low-.25;standing(url,4.4,4.02,mid+.15,low+1.41,-.35);}
   block(seg.gateX+.5,seg.gateX+span-.5,waterY-.6,pier,-1.3,1.3,sideMat,sideMat);
+  const branch=seg.branch;part.branchLabel=label(`<b>${esc(branch.name)}</b><span>${esc(branch.sign)}</span>`,branch.mid,branch.top+.8,0,'run-label-branch');part.branchLabel.gate=true;
   part.gateLabel=label('',mid,Math.max(seg.level,seg.exit.y)+(gate.scene==='cooling'?3.1:gate.scene==='condenser'?3.9:2.5),0,'run-label-gate');part.gateLabel.gate=true;
  }
  // The glass pipe is the workshop's Meshy connector tube (device-tube.glb: bottom origin, 0.07 m tall), scaled to the code
@@ -191,7 +206,7 @@ function start(THREE,root,state,ctx,{devices,phaseDescriptions,art,companion,adv
  const lamps=[];
  for(const seg of course.segments){lamps.push({x:seg.checkpoint.x-.95,mesh:decor('lantern',seg.checkpoint.x-.95,seg.level,-2.72)});}
  lamps.push({x:course.finish.x-.95,mesh:decor('lantern',course.finish.x-.95,course.finish.y,-2.72)});
- const busy=x=>lamps.some(l=>Math.abs(x-l.x)<1.1)||course.segments.some(g=>Math.abs(x-g.pads.heat.x)<2.1||g.valve&&Math.abs(x-g.valve.x)<2.3||x>g.gateX-2.2&&x<g.gateX+.2)||course.boxes.some(b=>(b.kind==='step')&&x>b.x0-.7&&x<b.x1+.7)||course.moles.some(m=>Math.abs(x-m.x)<1.2);
+ const busy=x=>lamps.some(l=>Math.abs(x-l.x)<1.1)||course.segments.some(g=>Math.abs(x-g.pads.heat.x)<2.1||g.valve&&Math.abs(x-g.valve.x)<2.3||x>g.gateX-2.2&&x<g.gateX+.2)||course.boxes.some(b=>(b.kind==='step')&&x>b.x0-.7&&x<b.x1+.7)||course.moles.some(m=>Math.abs(x-m.x)<1.2)||course.branches.some(b=>x>b.x0-.8&&x<b.x1+.3);
  let planted=0;
  for(const b of course.boxes){
   if(b.kind!=='floor')continue;
@@ -246,10 +261,13 @@ function start(THREE,root,state,ctx,{devices,phaseDescriptions,art,companion,adv
    const i=part.seg.index,gate=part.seg.gate,passed=i<adventure.gate,current=i===adventure.gate&&!adventure.done;
    part.fence.visible=!passed;
    part.gateLabel.el.innerHTML=`<small>${passed?'✓ 통과':current?'지금 가야 할 곳':`${i+1}번째 길`}</small><b>${esc(gate.name)}</b><span>${esc(devices[gate.scene].description)}</span>`;
-   part.gateLabel.el.classList.toggle('is-passed',passed);part.gateLabel.el.classList.toggle('is-current',current);
+   part.gateLabel.el.classList.toggle('is-passed',passed);part.branchLabel.el.classList.toggle('is-passed',passed);part.gateLabel.el.classList.toggle('is-current',current);
    if(part.valveLabel){part.valveLabel.el.innerHTML=adventure.space?'밸브 · 얼 자리를 남겼어':'밸브 · 배관에 물이 꽉 찼어';part.pipeWater.scale.y=adventure.space?.72:1;part.pipeWater.position.y=part.seg.level+(adventure.space?.36:.5);}
   }
  }
+ // A short line in the status bar; the model's own message comes back with its next change.
+ const say=text=>{hud.message.textContent=text;};
+ const stopLine={slot:BRANCH.water.stop,ledge:BRANCH.vapor.stop,roof:BRANCH.ice.stop};
  function commit(next){adventure=next;state.dropAdventure=next;ctx.save();sync();}
  function syncAction(zone){
   const key=zone?zone.kind+(zone.kind==='valve'?adventure.space:''):'';
@@ -296,7 +314,7 @@ function start(THREE,root,state,ctx,{devices,phaseDescriptions,art,companion,adv
   hud.hint.querySelector('[data-run-continue]').focus({preventScroll:true});
  }
  function ready(){
-  hud.card.innerHTML=`<ul><li><b>방향 버튼</b>으로 달리기</li><li><b>점프</b>로 턱과 틈 넘기</li><li>열판·냉각판 위에서 <b>열 조절</b> 두 번: 변신</li></ul><button type="button" class="btn primary" data-run-go>출발!</button>`;
+  hud.card.innerHTML=`<ul><li><b>방향 버튼</b>으로 달리기</li><li><b>점프</b>로 계단과 끊긴 길 넘기</li><li>열판·냉각판 위에서 <b>열 조절</b> 두 번: 변신</li></ul><button type="button" class="btn primary" data-run-go>출발!</button>`;
   hud.card.querySelector('[data-run-go]').focus({preventScroll:true});
  }
  function go(){waiting=false;hud.card.hidden=true;}
@@ -351,10 +369,15 @@ function start(THREE,root,state,ctx,{devices,phaseDescriptions,art,companion,adv
  function handle(event){
   if(event.type==='jump')void playCue('click');
   if(event.type==='flinch'){flinch=.5;void playCue('hit');}
-  if(event.type==='fell'){
-   void playCue('drop');falls++;
-   if(falls>=3){falls=0;showHint('틈과 턱 바로 앞에서 점프 버튼을 눌러 봐. 좁은 다리는 ▲▼ 버튼으로 줄을 맞춘 다음 건너면 돼.');}
+  if(event.type==='fell'&&event.into==='pool'){
+   void playCue('drop');splash.position.set(event.at.x,event.at.y+.03,event.at.z);splashT=.6;say(BRANCH.ice.mixed);
+   if(++stops>=3){stops=0;showHint(runHint(adventure));}
   }
+  else if(event.type==='fell'){
+   void playCue('drop');falls++;
+   if(falls>=3){falls=0;showHint('끊긴 길 바로 앞에서 점프 버튼을 눌러 봐. 좁은 다리는 ▲▼ 버튼으로 줄을 맞춘 다음 건너면 돼.');}
+  }
+  if(event.type==='blocked'){void playCue('error');say(stopLine[event.kind]);if(++stops>=3){stops=0;showHint(runHint(adventure));}}
   if(event.type==='gate'){
    const move=runMove(adventure,'gate');commit(move.state);
    if(move.passed){stops=falls=0;beginTransit(runner,course.segments[event.segment]);void playCue('success');}

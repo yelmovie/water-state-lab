@@ -145,3 +145,5 @@
  .run-done-steps li{padding:5px 4px}.run-done-steps b{width:30px;height:30px}
  .run-finale-next{margin:8px 0 10px;padding:8px 12px;font-size:17px}
 }
+/* 관문 앞 갈래(12-25): 이름과 지나갈 수 있는 모습 */
+.run-label-branch{border:2px solid #f2c35a}.run-label-branch span{font-size:18px}.run-label-branch.is-passed{opacity:.72}.run-label-branch.is-passed span{display:none}

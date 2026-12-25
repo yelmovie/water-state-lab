@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {freshAdventure,adventureMove,expeditions} from '../src/drop-adventure-model.js';
-import {RUN,RUN_ACTIONS,RUN_PLACES,runMove,runHint,adventureMode,buildCourse,createRunner,stepRunner,runZone,groundBelow,beginTransit,bounce} from '../src/run-stage-model.js';
+import {RUN,FORM,BRANCH,RUN_ACTIONS,RUN_PLACES,runMove,runHint,adventureMode,buildCourse,createRunner,stepRunner,runZone,groundBelow,beginTransit,bounce} from '../src/run-stage-model.js';
 import {initialState,readState} from '../src/state.js';
 
 const rank={ice:0,water:1,vapor:2};
@@ -120,13 +120,59 @@ test('the runner stands, is stopped by a closed gate once, and falling only retu
  assert.deepEqual(adventure,before,'no lives, no penalty, no record change');
 });
 
-test('ice, water and vapour move with the same speed and jump',()=>{
- const course=buildCourse(0),paths={};
- for(const phase of ['ice','water','vapor']){
-  const adventure={...freshAdventure(0),phase},r=createRunner(course,adventure);paths[phase]=[];
-  for(let i=0;i<120;i++){stepRunner(r,course,adventure,{x:1,z:i%40<10?1:0,jump:i===20||i===70},1/60);paths[phase].push([r.x,r.y,r.z]);}
+// Runs right from a point and jumps at every drop or push, never changing form, until `until` happens.
+function rush(course,adventure,from,seconds=12,until='gate'){
+ const r=createRunner(course,adventure),seen=[];Object.assign(r,{x:from.x,y:from.y??course.segments[adventure.gate].level,z:0,checkpoint:{...from,z:0}});let push=0;
+ for(let t=0;t<seconds*60&&!seen.includes(until);t++){
+  push=Math.abs(r.vx)<.5?push+1/60:0;
+  const drop=groundBelow(course,r.x+RUN.halfW+.3,r.z,r.y,adventure.phase)<r.y-.3;
+  for(const e of stepRunner(r,course,adventure,{x:1,z:0,jump:(push>.12||drop)&&r.grounded},1/60))seen.push(e.type+(e.into?':'+e.into:'')+(e.kind?':'+e.kind:''));
  }
- assert.deepEqual(paths.ice,paths.water);assert.deepEqual(paths.water,paths.vapor);
+ return {r,seen};
+}
+
+test('each branch in front of a gate lets only the form that gate needs through',()=>{
+ for(let chapter=0;chapter<expeditions.length;chapter++){
+  const course=buildCourse(chapter);
+  assert.equal(course.branches.length,expeditions[chapter].gates.length);
+  course.segments.forEach((seg,i)=>{
+   assert.equal(seg.branch.kind,BRANCH[seg.gate.phase].kind);
+   assert.ok(seg.pads.heat.x<seg.branch.x0&&seg.branch.x1<=seg.gateX,'plates first, then the branch, then the gate');
+   for(const phase of ['ice','water','vapor']){
+    const {seen}=rush(course,{...freshAdventure(chapter),gate:i,phase,space:true},seg.station);
+    assert.equal(seen.includes('gate'),phase===seg.gate.phase,`${chapter+1}-${i+1} ${seg.branch.kind} as ${phase}: ${seen.join(',')}`);
+   }
+  });
+ }
+});
+
+test('running and jumping without changing form never gets past the first branch',()=>{
+ for(let chapter=0;chapter<expeditions.length;chapter++){
+  const adventure=freshAdventure(chapter),course=buildCourse(chapter),{seen}=rush(course,adventure,course.segments[0].checkpoint,30);
+  assert.ok(!seen.includes('gate'),`expedition ${chapter+1}: ${seen.join(',')}`);
+  assert.ok(seen.some(e=>e.startsWith('blocked:')||e==='fell:pool'),`expedition ${chapter+1} stops at the branch`);
+ }
+});
+
+test('water that steps into the puddle mixes in and starts again at the plates, with no record change',()=>{
+ const course=buildCourse(1),adventure=freshAdventure(1),before=structuredClone(adventure),seg=course.segments[0];
+ assert.equal(seg.branch.kind,'pool');
+ const {r,seen}=rush(course,adventure,seg.station,6,'fell:pool');
+ assert.ok(seen.includes('fell:pool'));assert.equal(BRANCH.ice.mixed,'웅덩이에 섞여 버렸어.');
+ assert.deepEqual({x:r.x,y:r.y},{x:seg.station.x,y:seg.level});
+ assert.deepEqual(adventure,before,'no lives, no penalty, no record change');
+});
+
+test('only vapour floats over the high ledge; ice and water keep the jump they share',()=>{
+ const shared=RUN.jump**2/(2*FORM.ice.gravity),vapour=RUN.jump**2/(2*FORM.vapor.gravity);
+ assert.equal(FORM.ice.gravity,FORM.water.gravity);
+ for(let chapter=0;chapter<expeditions.length;chapter++)for(const b of buildCourse(chapter).boxes){
+  const floor=b.kind==='slot'?b.y0-.8:b.kind==='roof'?b.y0-1.25:b.y0;
+  if(b.kind==='ledge')assert.ok(shared<b.y1-b.y0&&b.y1-b.y0<vapour-.5);
+  if(b.kind==='slot'||b.kind==='roof')assert.ok(b.y1-floor>vapour,'nothing floats over the low gap or the puddle roof');
+  if(b.kind==='slot')assert.ok(FORM.water.height<.8&&FORM.ice.height>.8&&FORM.vapor.height>.8);
+  if(b.kind==='roof')assert.ok(FORM.ice.height<1.25&&FORM.vapor.height>1.25);
+ }
 });
 
 test('all five expeditions can be run to the end and leave the same record as the existing screen',()=>{
