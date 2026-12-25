@@ -2,7 +2,7 @@ import {observationSpeed,observationDelay} from './observation-speed.js';
 import {resumeObservationTime,stop as stopClock,observationClockBusy} from './inquiry.js';
 import {cupSummarySeen,activityReady,pipeTrial,sortCards} from './activity-model.js';
 import {assistStep,observationDwell} from './stage-assist.js';
-import {funnelSeat} from './workshop-controls.js';
+import {workshopProbe,faultPart,faultFix} from './workshop-controls.js';
 import {measureStatus} from './freeze-measure.js';
 import {currentNight,nightFills} from './cold-night-model.js';
 import {coreTransfer} from './core-transfer.js';
@@ -60,10 +60,9 @@ export function observationStep(n, state, final=null, visited=[]) {
    return e.time < 100 ? 'ix-forward' : 'ix-record';
   }
   case 9: {
-   const s = state.lab.workshop, seat = funnelSeat(s.parts.ramp);
-   if (!s.cold) return 'toggle-cold';
-   if (s.angle <= 0) return 'ramp-tilt';
-   return s.parts.funnel.x === seat.x && s.parts.funnel.y === seat.y ? null : 'funnel-fix';
+   const p = workshopProbe(state.lab.workshop);
+   if (!p) return null;
+   return !p.stop ? 'stop-' + faultPart[p.fault] : !p.why ? 'why-' + p.fault : faultFix[p.why];
   }
   case 10: {
    const f=final?.progress,d=f?.diagnosis;

@@ -4,7 +4,7 @@ import {addStudyFrames,studySheets} from './study-materials.js';
 import {createIceScene,createClothScene,createWaterDrawing,createDewScene} from './study-scenes.js';
 import {createPouringScene,drawBeakerWater,drawVessel,waterSurfaceY} from './pouring-scene.js';
 import {createFreezeScene} from './freeze-scene.js';
-import {partPosition,funnelSeat} from './workshop-controls.js';
+import {partPosition,funnelSeat,workshopProbe,fixOpen,gapMisses} from './workshop-controls.js';
 
 import {state,save} from './state.js';
 import {playCue} from './sound.js';
@@ -313,11 +313,12 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
    const firstBreak=result?.steps?.find(step=>!step.ok);const breakLabel=firstBreak?this.text(430,27,'붉은 표시: 처음 멈춘 곳',17,'#9a3629').setBackgroundColor('#fff1e6').setPadding(8,4).setDepth(12):null;
    const labelPosition=(obj,key)=>key==='plate'?[obj.x,Math.max(19,obj.y-44)]:key==='ramp'?[obj.x+65,Math.max(19,obj.y-44)]:[obj.x+(obj.x>570?-68:68),obj.y];
    this.parts={};names.forEach((key,i)=>{
-    const p=s.parts[key],obj=this.prop(p.x,p.y*scale+offset,i,key==='plate'?120:key==='ramp'?150:85,'workshop',key==='funnel'&&(!final||context.progress.diagnosis.processVersion!==3||context.progress.diagnosis.tests.length>0));this.parts[key]=obj;
-    if(key==='funnel'||!final&&key==='ramp')obj.setInteractive({pixelPerfect:true,alphaTolerance:96,useHandCursor:true});
+    const p=s.parts[key],obj=this.prop(p.x,p.y*scale+offset,i,key==='plate'?120:key==='ramp'?150:85,'workshop',key==='funnel'&&(final?context.progress.diagnosis.processVersion!==3||context.progress.diagnosis.tests.length>0:fixOpen(s,'funnel-fix')));this.parts[key]=obj;
+    if(key==='funnel'||!final)obj.setInteractive({pixelPerfect:true,alphaTolerance:96,useHandCursor:true});
     obj.setDepth(s.selected===key?8:2);
     obj.on('pointerdown',()=>{if(final)return;s.selected=key;Object.entries(this.parts).forEach(([k,part])=>part.setDepth(k===key?8:2));});
-    if(!final&&key==='ramp')obj.on('pointerup',()=>this.action('ramp-tilt'));
+    // A tap (not a drag) answers "where did the water stop?" while that is asked, and tilts the ramp once that fix is open.
+    if(!final){let press=null;obj.on('pointerdown',q=>{press={x:q.worldX,y:q.worldY};});obj.on('pointerup',q=>{if(!press||Math.hypot(q.worldX-press.x,q.worldY-press.y)>12)return;press=null;const probe=workshopProbe(s),act=probe&&!probe.stop?'stop-'+key:key==='ramp'?'ramp-tilt':'';if(act)this.action(act);});}
     const label=this.text(...labelPosition(obj,key),['냉각판','경사판','깔때기','연결관','물통'][i],17).setDepth(9);
     if(key==='ramp'){obj.setDisplaySize(211,58);obj.setOrigin(.1,.5).setAngle(Math.atan(s.angle*2/180)*180/Math.PI);}
     obj.onMove=()=>{const next=partPosition(key,obj.x,(obj.y-offset)/scale);obj.x=next.x;obj.y=final?p.y*scale+offset:next.y*scale+offset;label.setPosition(...labelPosition(obj,key));};
@@ -325,7 +326,7 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
    });
    const coldPack=this.add.image(0,0,'real-tools','1').setDisplaySize(50,68).setDepth(10).setVisible(s.cold);
    this.tickPack=()=>{const plate=this.parts.plate;coldPack.setPosition(plate.x+42,plate.y-10).setVisible(s.cold);};
-   if(!final&&s.angle>0){
+   if(!final&&s.angle>0&&gapMisses(s)>=2){
     const seat=funnelSeat(s.parts.ramp),x=seat.x,y=seat.y*scale+offset;
     if(s.parts.funnel.x!==seat.x||s.parts.funnel.y!==seat.y){
      const ring=this.add.circle(x,y,44,0xffdf91,.28).setStrokeStyle(4,0xe0a92e).setDepth(1);
@@ -376,10 +377,10 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
       this.dynamic.lineStyle(1.5,tr.downhill?0x368578:0xbc654a,.9).lineBetween(578,tr.inletY,615,tr.inletY);
      }
     }
-    if(breakLabel)breakLabel.setVisible(isValid);
+    if(breakLabel)breakLabel.setVisible(isValid&&(final||!!workshopProbe(s)?.stop));
     // Connection entrances are visual model points, not auto-placement targets.
     for(const key of names){const obj=this.parts[key];this.dynamic.lineStyle(2,0x245f72,.95).strokeCircle(obj.x,obj.y,7);}
-    if(isValid){const broken=result.steps.find(step=>!step.ok);if(broken)this.dynamic.lineStyle(5,0xc44d39,.95).strokeCircle(broken.point.x,broken.point.y*scale+offset,18);}
+    if(isValid&&(final||!!workshopProbe(s)?.stop)){const broken=result.steps.find(step=>!step.ok);if(broken)this.dynamic.lineStyle(5,0xc44d39,.95).strokeCircle(broken.point.x,broken.point.y*scale+offset,18);}
     // The cold surface and the downhill end remain visible while the design is edited.
     if(s.cold){const plate=this.parts.plate;this.dynamic.lineStyle(3,0x94e4ef,.8).lineBetween(plate.x-35,plate.y+19,plate.x+35,plate.y+19);}
     if(this.dragging||!isValid)return;

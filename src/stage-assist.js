@@ -43,7 +43,6 @@ function explainStep(a,q){
 }
 function workshopStep(s){
  const last=s.trials.at(-1);
- if(!s.cold&&!last)return null;
  if(!last||last.signature!==testCollector(s.parts,s.cold,s.angle).signature)return step('test-workshop',900,'물방울을 따라가 봐','물이 어디까지 가는지 지켜봐.');
  return null;
 }

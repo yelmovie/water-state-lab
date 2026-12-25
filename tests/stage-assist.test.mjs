@@ -23,7 +23,7 @@ test('assist waits for every prediction and conclusion',()=>{
  assert.equal(assistStep(6,heat),null,'turning the heater on stays with the learner');
  const air=world(x=>{Object.assign(x.activities.compare,{baseline:true,heat:100,time:100,records:[{heat:100,boiling:true}],pins:['surface','inside','level']});});
  assert.equal(assistStep(6,air),null,'the destination of the water stays with the learner');
- assert.equal(assistStep(9,world()),null,'the first cooling step stays with the learner');
+ assert.equal(assistStep(9,world())?.action,'test-workshop','running the device is routine; where and why it stopped stays with the learner');
 });
 
 test('field missions never run on assist',()=>{
