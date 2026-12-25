@@ -52,12 +52,13 @@
     },
     {
       "key": "letter-05",
-      "text": "안녕! 햇살 찻집의 보리야. 두 붓에 물을 다르게 묻혀 같은 그림을 그려 보자. 물을 조금 묻힌 그림과 많이 묻힌 그림 중 어느 쪽이 먼저 마를까?",
+      "text": "안녕! 햇살 찻집의 보리야. 물을 다르게 묻혀 그린 두 그림을 같은 시간 동안 지켜보자. 물을 조금 묻힌 그림과 많이 묻힌 그림 중 어느 쪽이 먼저 마를까?",
       "speaker": "보리",
       "voice": "7Tms2JpTU4QYeCNp0Gtn",
-      "node_id": "4Ao2C5d2e3Npk9ngi5iA",
-      "generation_id": "bXef8ymanbTTrkY21GQ2",
-      "duration": 10.8
+      "node_id": "기록 없음(플로 없이 API로 바로 녹음)",
+      "generation_id": "lyEfoErf3DaQWVx6LuAr",
+      "duration": 11.65,
+      "recorded": "2026-12-25"
     },
     {
       "key": "letter-06",
@@ -79,12 +80,13 @@
     },
     {
       "key": "letter-08",
-      "text": "안녕, 나는 정원사 송이야. 컵 실험에서 직접 본 증거를 모아 설명을 이어 보자. 다른 차가운 병에도 같은 일이 생기는지 확인한 뒤, 이 원리로 물을 모으는 장치를 살펴볼 거야.",
+      "text": "안녕, 나는 정원사 송이야. 컵 실험에서 본 것을 떠올려 물방울이 어디에서 왔는지 설명 칸을 채워 보자. 다른 차가운 병에도 같은 일이 생기는지 확인한 뒤, 이 원리로 물을 모으는 장치를 살펴볼 거야.",
       "speaker": "송이",
       "voice": "AiutpBawf78dyoTpoaHl",
-      "node_id": "w5KCcwqYmMECfmjMwcyv",
-      "generation_id": "ZtGO3njEH93IUgjxySdY",
-      "duration": 13.12
+      "node_id": "기록 없음(플로 없이 API로 바로 녹음)",
+      "generation_id": "zKi0sdKP5ujZpRNRJy3x",
+      "duration": 14.92,
+      "recorded": "2026-12-25"
     },
     {
       "key": "letter-09",
@@ -202,21 +204,23 @@
     },
     {
       "key": "field-02",
-      "text": "나 파랑이야! 이제 물의 모습이 바뀌는 길을 이어 보자. 얼리기, 녹이기, 증발, 응결에 어울리는 도구를 하나씩 골라서 결과를 확인해 줘.",
+      "text": "나 파랑이야! 이제 물의 모습이 바뀌는 길을 이어 보자. 얼리기, 녹이기, 증발, 응결을 하나씩 직접 해 보고, 처음과 나중이 어떻게 다른지 확인해 줘.",
       "speaker": "파랑",
       "voice": "dnZGOA54w68T7vLLPFTp",
-      "node_id": "vPuPEuh4gHCPu3nETGfl",
-      "generation_id": "c5iJEmln5OwRT9tyPDts",
-      "duration": 10.4
+      "node_id": "기록 없음(플로 없이 API로 바로 녹음)",
+      "generation_id": "aEb6tQyecCAGZ4O32RaD",
+      "duration": 11.81,
+      "recorded": "2026-12-25"
     },
     {
       "key": "field-10",
-      "text": "온실까지 물을 보내 주었구나. 마지막으로 물이 모습을 바꾸는 길을 이어 보렴. 물에서 눈에 보이지 않는 수증기로, 다시 물방울로 돌아오는 길이야. 네가 관찰했던 변화를 떠올려 알맞은 도구를 골라 주렴.",
+      "text": "온실까지 물을 보내 주었구나. 그런데 이 온실이 멈춰 있단다. 물이 수증기가 되었다가 다시 물방울로 모여야 해. 시간을 보내며 살펴보고, 빠진 것을 찾아 제자리에 놓아 주렴.",
       "speaker": "느티",
       "voice": "5LbhUNiU0e2s8EafwnT5",
-      "node_id": "3UYvGWGkLthjThaB3PzF",
-      "generation_id": "nYvRGV7QOtOvZw0Pkk3c",
-      "duration": 13.76
+      "node_id": "기록 없음(플로 없이 API로 바로 녹음)",
+      "generation_id": "1bku9bBwj0h0Qnt0spRo",
+      "duration": 12.59,
+      "recorded": "2026-12-25"
     },
     {
       "key": "field-04",
