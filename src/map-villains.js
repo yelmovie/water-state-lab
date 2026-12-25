@@ -46,6 +46,14 @@ const BANGUL={ready:0,shoot:1,relief:3};
 const RANGE=24; // % of map width: how close Bangul must be for the attack button or Space key to reach a villain.
 const NEAR=16; // % of map width: Bangul this close makes the villain speak.
 const TAUNTS=['뭐? 과학의 힘을 모았다고?!','그 물방울 파동… 설마 나한테?','덤벼 봐라, 꼬마 물방울!'];
+// Four places have their own lines: first meeting, meeting again, hit 1, hit 2, retreat. 물길 공방 keeps TAUNTS and the shared hit lines.
+const PLACE_LINES={
+ '물모양 샘터':['그릇이 달라도 같은 양인 걸 알아냈어? 내가 더 부은 척했는데!','다음엔 샘터를 내 목욕탕으로 만들 테다!','으악, 잠가 둔 밸브가 돌아가!','샘물이 다시 퐁퐁 솟잖아!','내 물길이이~! 샘터는 돌려줄게!'],
+ '얼음 다리':['얼면 커지는 걸 알아냈어? 물통을 꽉꽉 채워 두려고 했는데!','꽁꽁 언 배관은 내 작품이었단 말이야!','아야야, 내 밸브까지 얼어붙었어!','막아 둔 얼음이 녹잖아!','으으, 발 시려! 얼음 다리는 돌려줄게!'],
+ '햇살 마당':['마른 물이 어디로 갔는지 알아냈어? 내가 마셨다고 우기려 했는데!','햇볕은 내 밸브로도 못 잠그겠네!','으악, 밸브가 너무 뜨거워!','내 물그림이 벌써 다 말랐어!','흥, 햇살 마당은 돌려줄게. 난 그늘로 간다!'],
+ '이슬 정원':['컵 바깥 물방울의 비밀을 풀었어? 컵이 샌다고 속이려 했는데!','닦아도 또 맺히다니, 물방울이 나보다 끈질기네!','앗, 내 밸브에도 물방울이 맺혀!','차가운 병에도 또 맺혔잖아!','쳇, 이슬 정원은 촉촉하게 놔둘게!']
+};
+export const placeLines=name=>PLACE_LINES[name]||null;
 const SFX=['끼익!','쾅!','꽉!','뿌직!'];
 // Villains wait while a dialog or an achievement card layer (reward-cards.js) is open.
 const paused=()=>document.querySelector('dialog[open],.rc-layer');
@@ -121,6 +129,7 @@ export function mountMapVillains(world, options) {
 
  options.stages.forEach((stage,index)=>{
   if(!stage.ready)return;
+  const own=placeLines(stage.name);let met=false;
   const token=stage.token||'pending';const cleared=stored[index]===token||sessionClears.has(index+':'+token);
   const b=document.createElement('button');b.type='button';b.className='mv-target';b.style.left=stage.x+'%';b.style.top=stage.y+'%';b.dataset.stage=String(index);b.dataset.state=cleared?'cleared':'ready';
   b.innerHTML='<span class="mv-murk" aria-hidden="true"><i></i><i></i><i></i></span><span class="mv-wave" aria-hidden="true"></span><span class="mv-say" aria-hidden="true"><b></b><small></small></span><span class="mv-creature" aria-hidden="true"><span class="mv-sprite"></span></span><span class="mv-label"></span><span class="mv-meter" aria-hidden="true">● ● ●</span>';
@@ -184,7 +193,7 @@ export function mountMapVillains(world, options) {
     const at=fighter?.at?.();
     if(at&&!busy){
      const p=where(),ratio=(world.offsetHeight/world.offsetWidth)||1,near=Math.hypot(p.x-at.x,(p.y-at.y)*ratio)<NEAR;
-     if(near&&!wasNear&&performance.now()-lastSaid>6000)speak(pick(TAUNTS));
+     if(near&&!wasNear&&performance.now()-lastSaid>6000){speak(own?own[met?1:0]:pick(TAUNTS));met=true;}
      wasNear=near;
     }
    }
@@ -213,7 +222,7 @@ export function mountMapVillains(world, options) {
     b.classList.remove('mv-hit');void b.offsetWidth;b.classList.add('mv-hit');
     if(!reduced)burst(vx,impactY,'drop',7);
     // The exit line (third hit) starts 300 ms after the hit sound so the two do not land on each other.
-    const line=['으악!','아야야, 내 밸브!','내 물길이이~!'][hit-1];
+    const line=(own?own.slice(2):['으악!','아야야, 내 밸브!','내 물길이이~!'])[hit-1];
     if(hit===3&&!reduced)later(()=>speak(line,false,1100),300);else speak(line,false,1100);
     status.textContent=stage.name+' 밸브 두더지에게 '+hit+'번째 물방울 파동!';
    };
