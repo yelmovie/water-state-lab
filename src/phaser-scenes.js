@@ -50,7 +50,7 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
     if(route===1){this.load.image('pouring-glass','/assets/v2/pouring-glass.webp');this.load.image('pouring-jug','/assets/v2/pouring-jug.webp');}
     if(route===3){this.load.image('learning-scale','/assets/learning/scale.webp');for(const key of ['ice-pop-soft','ice-pop-frozen','pipe-water','pipe-burst'])this.load.image(key,`/assets/learning/${key}.webp`);}
     if(route===2)this.load.image('water-search','/assets/stages/water-search.webp');
-    if(route===8){this.load.image('drink-bottle','/assets/stages/drink-bottle.webp');this.load.image('drink-bottle-wet','/assets/learning/condensation-20261108/bottle-wet.webp');this.load.image('chain-air','/assets/learning/explain-chain-20261225/air-vapor.webp');this.load.image('chain-cold','/assets/learning/experiment-props-20261107/cup-cold.webp');this.load.image('chain-drops','/assets/learning/experiment-props-20261107/dew.webp');}
+    if(route===8){this.load.image('drink-bottle','/assets/stages/drink-bottle.webp');this.load.image('drink-bottle-wet','/assets/learning/condensation-20261108/bottle-wet.webp');this.load.image('chain-air','/assets/learning/explain-chain-20261225/air-vapor.webp');this.load.image('chain-cold','/assets/learning/experiment-props-20261107/cup-cold.webp');this.load.image('chain-drops','/assets/learning/explain-chain-20261225/water-drop.webp');}
     if(route===5)this.load.image('drawing-board','/assets/learning/drawing-board.webp');
     if(route===6){this.load.image('hotplate','/assets/learning/heat-plate-guide.webp');this.load.image('pouring-glass','/assets/v2/pouring-glass.webp');}
     if(route===10){this.load.image('water-core','/assets/learning/water-core.webp');this.load.image('core-valve','/assets/learning/experiment-props-20261107/valve.webp');}
@@ -305,7 +305,7 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
    const names=['plate','ramp','funnel','tube','bucket'];const scale=.64,offset=10;
    const result=final?context.progress.diagnosis.tests.at(-1):s.trials.at(-1);
    const valid=()=>!this.dragging&&result?.signature===testCollector(s.parts,s.cold,s.angle).signature;
-   const firstBreak=result?.steps?.find(step=>!step.ok);const breakLabel=firstBreak?this.text(430,27,'붉은 표시: 처음 멈춘 곳',17,'#9a3629').setBackgroundColor('#fff1e6').setPadding(8,4).setDepth(12):null;
+   const firstBreak=result?.steps?.find(step=>!step.ok);const breakLabel=firstBreak?this.text(430,27,'붉은 표시: 처음 멈춘 곳',17,'#9a3629').setBackgroundColor('#fff1e6').setPadding(8,4).setDepth(12).setVisible(false):null,breakMark=this.add.graphics().setDepth(8.5);// above every part (≤8), under the part names (9)
    const labelPosition=(obj,key)=>key==='plate'?[obj.x,Math.max(19,obj.y-44)]:key==='ramp'?[obj.x+65,Math.max(19,obj.y-44)]:[obj.x+(obj.x>570?-68:68),obj.y];
    this.parts={};names.forEach((key,i)=>{
     const p=s.parts[key],obj=this.prop(p.x,p.y*scale+offset,i,key==='plate'?120:key==='ramp'?150:85,'workshop',key==='funnel'&&(final?context.progress.diagnosis.processVersion!==3||context.progress.diagnosis.tests.length>0:fixOpen(s,'funnel-fix')));this.parts[key]=obj;
@@ -375,7 +375,7 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
     if(breakLabel)breakLabel.setVisible(isValid&&(final||!!workshopProbe(s)?.stop));
     // Connection entrances are visual model points, not auto-placement targets.
     for(const key of names){const obj=this.parts[key];this.dynamic.lineStyle(2,0x245f72,.95).strokeCircle(obj.x,obj.y,7);}
-    if(isValid&&(final||!!workshopProbe(s)?.stop)){const broken=result.steps.find(step=>!step.ok);if(broken)this.dynamic.lineStyle(5,0xc44d39,.95).strokeCircle(broken.point.x,broken.point.y*scale+offset,18);}
+    breakMark.clear();if(isValid&&(final||!!workshopProbe(s)?.stop)){const broken=result.steps.find(step=>!step.ok);if(broken)breakMark.fillStyle(0xc44d39,.16).fillCircle(broken.point.x,broken.point.y*scale+offset,26).lineStyle(5,0xc44d39,.95).strokeCircle(broken.point.x,broken.point.y*scale+offset,26);}
     // The cold surface and the downhill end remain visible while the design is edited.
     if(s.cold){const plate=this.parts.plate;this.dynamic.lineStyle(3,0x94e4ef,.8).lineBetween(plate.x-35,plate.y+19,plate.x+35,plate.y+19);}
     if(this.dragging||!isValid)return;

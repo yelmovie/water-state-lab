@@ -21,8 +21,8 @@ const funnelPlaced=s=>{const seat=funnelSeat(s.parts.ramp);return s.parts.funnel
 function workshopResult(s,last){
  if(!last||last.signature!==testCollector(s.parts,s.cold,s.angle).signature)return '물길을 시험해서 물방울이 어디까지 가는지 봐.';
  const p=workshopProbe(s);
- if(p&&!p.stop)return '물방울이 어디서 멈췄어?';
- if(p&&!p.why)return '왜 거기서 멈췄을까?';
+ // The guide title asks where and why; the result line stays empty so the question is not said twice.
+ if(p&&(!p.stop||!p.why))return '';
  if(!s.cold)return '판이 차갑지 않아서 물방울이 생기지 않았어.';
  if(s.angle<=0)return '판이 평평해서 물방울이 멈췄어. 물은 아래로만 흘러.';
  if(!last.ok)return '경사판 끝과 깔때기가 어긋나서 물이 샜어.';

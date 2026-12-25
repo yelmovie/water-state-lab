@@ -1040,3 +1040,7 @@
 #field-greenhouse .cycle-drop rect{fill:#fffdf2;fill-opacity:.45;stroke:#c98f22;stroke-width:9;stroke-dasharray:30 18}
 #field-greenhouse .cycle-drop text{font-size:66px;font-weight:800;fill:#6b4c12;paint-order:stroke;stroke:#fffdf2;stroke-width:12px}
 #field-greenhouse .cycle-drop:focus-visible rect,#field-greenhouse .cycle-drop:hover rect{stroke:#366e68;fill-opacity:.7}
+/* 12-25 확인 뒤 다듬기 */
+.trial-result:empty{display:none}
+#freeze-measure .measure-lens figcaption{order:-1;padding:2px 8px;border-radius:10px;background:#fffdf4e8}
+.chain-record>figcaption,.chain-record .cup-summary-pair figcaption{display:inline-block;justify-self:center;padding:4px 12px;border-radius:12px;background:#fffdf4e8;color:#24474b;font-weight:700}

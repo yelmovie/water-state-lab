@@ -29,7 +29,7 @@ test('each run asks where and why the water stopped before naming the reason, an
  const s=fresh();
  assert.doesNotMatch(workshopView(),/data-action="(toggle-cold|ramp-tilt|funnel-fix)"/,'no fix before the first run');
  run();
- assert.match(workshopView(),/어디서 멈췄어/);assert.match(workshopView(),/data-action="stop-plate"/);
+ assert.doesNotMatch(workshopView(),/어디서 멈췄어/,'the guide title asks it; the result line does not repeat it');assert.match(workshopView(),/data-action="stop-plate"/);
  handleWorkshop('stop-plate',ctx);assert.match(workshopView(),/data-action="why-cold"/);
  handleWorkshop('why-cold',ctx);assert.match(workshopView(),/판이 차갑지 않아서/);
  handleWorkshop('toggle-cold',ctx);run();
