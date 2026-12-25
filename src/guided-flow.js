@@ -10,7 +10,7 @@ import {coreTransfer} from './core-transfer.js';
 const question=(id,prompt,choices,note='')=>({id,prompt,choices,note});
 const choices=(prefix,items)=>items.map(([value,label])=>({label,action:prefix+value}));
 const where=[['floor','바닥으로 흘러내렸어'],['air','공기 중 수증기로 바뀌었어'],['cup','컵 안에 그대로 있어']];
-// Picture cards for the four-branch road. One fixed order, so the answers sit in the 3rd, 1st, 4th and 2nd place in turn.
+// Picture cards for the road's one question (condensation, so the answer sits 2nd).
 const look={ice:'/assets/learning/real-ice.webp',water:'/assets/learning/explain-chain-20261225/water-drop.webp',vapor:'/assets/learning/explain-chain-20261225/air-vapor.webp'};
 const changeCards=[['melt','얼음 → 물','ice','water'],['condense','수증기 → 물방울','vapor','water'],['freeze','물 → 얼음','water','ice'],['evaporate','물 → 수증기','water','vapor']];
 const card=(from,to)=>`<span class="change-card" aria-hidden="true"><img src="${look[from]}" alt="" draggable="false"><b>→</b><img src="${look[to]}" alt="" draggable="false"></span>`;

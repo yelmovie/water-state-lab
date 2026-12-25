@@ -45,28 +45,29 @@ test('activity 9 reasons stay closed after a wrong one until the water path is r
  assert.equal(answerGate('test-workshop',s),'open');assert.equal(answerGate('stop-plate',s),'pass');
 });
 
-const roadAt=(stage)=>{const s=initialState();s.route=2;s.fieldwork.active=2;const c=chapterState(2);c.marks=['freeze'];c.moves.freeze='before-freezer';c.moves.meltStage=stage;c.moves.meltTime='100';s.fieldwork.chapters[2]=c;return s;};
-test('each change on the four-branch road asks what turned into what, and playback waits for the child',()=>{
- const s=roadAt('melted');
- assert.equal(transformAsk(s.fieldwork.chapters[2]),'melt');
- const q=guidedQuestion(2,s);assert.equal(q.id,'change-melt');assert.equal(guidedRoutineAction(2,s),null);
- const answers=['freeze','melt','evaporate','condense'].map(kind=>q.choices.findIndex(c=>c.action.endsWith('-'+kind)));
- assert.notDeepEqual(answers,[0,1,2,3]);assert.equal(new Set(answers).size,4);
- assert.equal(guidedQuestion(2,roadAt('resting')),null);
+const roadAt=(stage)=>{const s=initialState();s.route=2;s.fieldwork.active=2;const c=chapterState(2);c.marks=['freeze','melt','evaporate'];Object.assign(c.moves,{freeze:'before-freezer',melt:'seen',evaporate:'seen',dewStage:stage,dewTime:'100'});s.fieldwork.chapters[2]=c;return s;};
+test('the four-branch road asks once, at its last change, and playback waits for the child',()=>{
+ const s=roadAt('again');
+ assert.equal(transformAsk(s.fieldwork.chapters[2]),'condense');
+ const q=guidedQuestion(2,s);assert.equal(q.id,'change-condense');assert.equal(guidedRoutineAction(2,s),null);
+ assert.notEqual(q.choices.findIndex(c=>c.action.endsWith('-condense')),0);assert.equal(q.choices.length,4);
+ assert.equal(guidedQuestion(2,roadAt('wet')),null);
+ const t=initialState();t.route=2;t.fieldwork.active=2;const c=chapterState(2);c.moves.freezeTray='taken';c.moves.meltStage='melted';t.fieldwork.chapters[2]=c;
+ assert.equal(transformAsk(c),'');assert.equal(guidedQuestion(2,t)?.id?.startsWith('change-'),undefined);
 });
 
 test('a wrong change card changes nothing and locks until the before-and-after pictures are pressed',()=>{
- const s=roadAt('melted');
- assert.equal(answerGate('guide-change-melt-condense',s),'lock');handleGuidedAction('guide-change-melt-condense',s);
- assert.equal(transformationObserved(s.fieldwork.chapters[2],'melt'),false);
- assert.equal(answerGate('guide-change-melt-melt',s),'block');
+ const s=roadAt('again');
+ assert.equal(answerGate('guide-change-condense-melt',s),'lock');handleGuidedAction('guide-change-condense-melt',s);
+ assert.equal(transformationObserved(s.fieldwork.chapters[2],'condense'),false);
+ assert.equal(answerGate('guide-change-condense-condense',s),'block');
  assert.equal(answerGate('guide-change-look',s),'open');handleGuidedAction('guide-change-look',s);
- assert.equal(answerGate('guide-change-melt-melt',s),'pass');handleGuidedAction('guide-change-melt-melt',s);
- assert.equal(transformationObserved(s.fieldwork.chapters[2],'melt'),true);assert.equal(guidedQuestion(2,s),null);
+ assert.equal(answerGate('guide-change-condense-condense',s),'pass');handleGuidedAction('guide-change-condense-condense',s);
+ assert.equal(transformationObserved(s.fieldwork.chapters[2],'condense'),true);assert.equal(guidedQuestion(2,s),null);
 });
 
 test('a child who answers right the first time never meets a lock',()=>{
- const s=roadAt('melted');assert.equal(answerGate('guide-change-melt-melt',s),'pass');
+ const s=roadAt('again');assert.equal(answerGate('guide-change-condense-condense',s),'pass');
  const t=initialState();t.route=1;t.activities.observe.pours=['tall','wide'];assert.equal(answerGate('ix-pour-check-same',t),'pass');
  const u=initialState();u.route=3;assert.equal(answerGate('act-talk-pipe-burst',u),'pass');
 });

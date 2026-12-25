@@ -65,12 +65,11 @@ export function transformationObserved(c,key){
  const p=phaseProcesses[key];
  return !!p&&c.marks.includes(key)&&(c.moves[key]!==p.source||c.moves[p.stage]==='compared'&&c.moves[p.clock]==='100');
 }
-// The four-branch road asks what turned into what once each change has run; it is the comparison step.
-const askStages={melt:'melted',evaporate:'observed',condense:'again'};
+// The four-branch road asks what turned into what once, at its last change (condensation), as that change's comparison step:
+// playback can show the road, but only the child's answer finishes it.
 export function transformAsk(c){
  const kind=['freeze','melt','evaporate','condense'].find(k=>!transformationObserved(c,k));
- if(!kind)return '';
- return (kind==='freeze'?c.moves.freezeTray==='taken':phaseStatus(kind,c).stage===askStages[kind])?kind:'';
+ return kind==='condense'&&phaseStatus(kind,c).stage==='again'?kind:'';
 }
 export function fieldReady(n,c){
  if(!c)return false;
