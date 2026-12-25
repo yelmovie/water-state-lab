@@ -2,7 +2,7 @@ import {observationSpeed,observationDelay} from './observation-speed.js';
 import {resumeObservationTime,stop as stopClock,observationClockBusy} from './inquiry.js';
 import {cupSummarySeen,activityReady,pipeTrial,sortCards} from './activity-model.js';
 import {assistStep,observationDwell} from './stage-assist.js';
-import {workshopProbe,faultPart,faultFix} from './workshop-controls.js';
+import {workshopProbe,faultFix} from './workshop-controls.js';
 import {measureStatus} from './freeze-measure.js';
 import {currentNight,nightFills} from './cold-night-model.js';
 import {coreTransfer} from './core-transfer.js';
@@ -61,8 +61,7 @@ export function observationStep(n, state, final=null, visited=[]) {
   }
   case 9: {
    const p = workshopProbe(state.lab.workshop);
-   if (!p) return null;
-   return !p.stop ? 'stop-' + faultPart[p.fault] : !p.why ? 'why-' + p.fault : faultFix[p.why];
+   return p?.why ? faultFix[p.why] : null; // where it stopped and why stay with the learner
   }
   case 10: {
    const f=final?.progress,d=f?.diagnosis;
@@ -83,6 +82,8 @@ export function replayStep(n, state) {
  if(n===4&&state.fieldwork.active!==n&&state.activities.pipe.trials.some(t=>t.safe)&&state.activities.pipe.trials.some(t=>!t.safe))return 'bench-run';
  return n === 3 && state.fieldwork.active !== n && activityReady(3, state.activities) ? 'act-freeze-replay' : null;
 }
+// Activity 9 waits while the learner says where the water stopped and why, then plays the fix.
+const learnerAnswers=(n,state)=>n===9&&state.fieldwork.active!==n&&!!workshopProbe(state.lab.workshop)&&!workshopProbe(state.lab.workshop).why;
 let playingStage=null,playingField=false,timer,revision=0,visited=[],scope=null,pauseScope=null,pausedBy=null,preference=null;
 export const observationPlaying = () => playingStage !== null;
 export function stopObservation(message='',reason='manual') {
@@ -163,7 +164,7 @@ export function bindObservation(state, perform, final=null,onPreferenceChange=()
   const q=question();if(q&&(playingStage!==null||pausedBy==='question'))return waitForAnswer(q);
   if(playingStage===null){if(pausedBy!=='question')return;begin();paint();notifyQuestion(null);if(revision!==binding)return;}
   const n=state.route,assist=assistStep(n,state,final),routine=guided?guidedRoutineAction(n,state,final):null,step=routine??assist?.action??observationStep(n,state,final,visited);
-  if(!step||!run(step)){stopObservation(guided?'':observationPauseMessage(n,state),'complete');paint();return;}
+  if(!step||!run(step)){stopObservation(guided?'':observationPauseMessage(n,state),learnerAnswers(n,state)?'manual':'complete');paint();return;}
   // In-place process animations do not render the app; keep the same controller alive for them.
   if(revision===binding&&playingStage!==null)schedule(routine?900:assist?.delay??observationDwell(n,state));
  }
@@ -171,7 +172,7 @@ export function bindObservation(state, perform, final=null,onPreferenceChange=()
  if(q)waitForAnswer(q);
  else{
   const resume=guided&&(pauseScope!==scope||pausedBy==='question'||pausedBy==='manual');
-  if(playingStage===null&&resume)begin();
+  if(playingStage===null&&resume&&!learnerAnswers(state.route,state))begin();
   paint();if(playingStage!==null)schedule(assistStep(state.route,state,final)?.delay??250);
  }
 

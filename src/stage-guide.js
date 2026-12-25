@@ -106,8 +106,8 @@ export function experimentMove(n,state,final){
   const s=state.lab.workshop,last=s.trials.at(-1),live=last?.signature===testCollector(s.parts,s.cold,s.angle).signature,seat=funnelSeat(s.parts.ramp);
   const p=workshopProbe(s);
   if(!live)return move('tap','물방울을 따라가 봐','‘같은 시간 뒤 물길 시험’을 눌러 물방울이 어디까지 가는지 봐.',actions('test-workshop'));
-  if(p&&!p.stop)return move('tap','물방울이 어디서 멈췄어?','그림에서 물방울이 멈춘 곳을 누르거나 골라 봐.',`${board},[data-action^="stop-"]`);
-  if(p&&!p.why)return move('tap','왜 거기서 멈췄을까?','멈춘 자리를 보고 까닭을 골라 봐.','[data-action^="why-"]');
+  if(p&&!p.stop)return {...move('tap','물방울이 어디서 멈췄어?','그림에서 물방울이 멈춘 곳을 누르거나 골라 봐.',`${board},[data-action^="stop-"]`),cue:false};
+  if(p&&!p.why)return {...move('tap','왜 거기서 멈췄을까?','멈춘 자리를 보고 까닭을 골라 봐.','[data-action^="why-"]'),cue:false};
   if(p?.why==='cold')return move('tap','판을 차갑게 만들어 봐','수증기는 차가운 판에 닿아야 물방울이 돼. ‘냉각팩 붙이기’를 눌러 봐.',actions('toggle-cold'));
   if(p?.why==='flat')return move('tap','경사판을 기울여 봐','물은 아래로 흘러. ‘경사판 기울이기’를 눌러 봐.',actions('ramp-tilt'));
   if(currentTrialValid(s))return move('next','물이 물통에 모였어!',stageLessons[9],actions('complete-5'));
@@ -143,7 +143,7 @@ export function markStageControls(root,task){
  if(!task?.target)return;
  const targets=[...root.querySelectorAll(task.target)].filter(el=>!el.disabled&&!el.closest('[hidden],.phaser-replaced'));
  const available=targets.filter(el=>!el.closest('details:not([open])'));
- let cue=false;
+ let cue=task.cue===false; // a question's answers get no hand, or the hand would point at one of them
  for(const el of available.length?available:targets){
   const target=el.closest('details:not([open])')?.querySelector(':scope > summary')??(el.matches('input[type=range]')?el.closest('label')??el:el);
   target.classList.add('guided-control');

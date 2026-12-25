@@ -49,14 +49,39 @@ test('finishing stage 9 records a design stage 10 can repair',()=>{
  assert.equal(ctx.route,10);assert.deepEqual(state.evidence[5].parts,targetParts);assert.equal(state.evidence[5].result.ok,true);
  assert.ok(s.trials.length>=3);
 });
-test('autoplay runs, finds the stop, picks why and fixes, and leaves leaving the stage to the child',async()=>{
+test('autoplay runs and fixes, but stops for the child at where the water stopped and why',async()=>{
  globalThis.document??={addEventListener(){},querySelector(){return null;},getElementById(){return null;}};
  const {observationStep}=await import('../src/observation-play.js');
  const {assistStep}=await import('../src/stage-assist.js');
- const s=fresh(),seen=[];
- for(let i=0;i<20;i++){const step=assistStep(9,state)?.action??observationStep(9,state);if(!step)break;seen.push(step);handleWorkshop(step,ctx);}
- assert.deepEqual(seen,['test-workshop','stop-plate','why-cold','toggle-cold','test-workshop','stop-ramp','why-flat','ramp-tilt','test-workshop','stop-funnel','why-gap','funnel-fix','test-workshop']);
+ const s=fresh(),seen=[],asked=[];
+ for(let i=0;i<30&&!currentTrialValid(s);i++){
+  const step=assistStep(9,state)?.action??observationStep(9,state);
+  if(step){seen.push(step);handleWorkshop(step,ctx);continue;}
+  // Playback waits here: the child answers, then it carries on.
+  const p=workshopProbe(s);assert.ok(p&&!p.why,'it only waits on a question');
+  const answer=!p.stop?'stop-'+faultPart[p.fault]:'why-'+p.fault;asked.push(answer);handleWorkshop(answer,ctx);
+ }
+ assert.deepEqual(seen,['test-workshop','toggle-cold','test-workshop','ramp-tilt','test-workshop','funnel-fix','test-workshop']);
+ assert.deepEqual(asked,['stop-plate','why-cold','stop-ramp','why-flat','stop-funnel','why-gap']);
  assert.equal(currentTrialValid(s),true);
+});
+test('pressing the first, then second, then third button never walks through the questions',()=>{
+ const s=fresh();run();
+ const order=prefix=>[...workshopView().matchAll(new RegExp(`data-action="(${prefix}-[a-z]+)"`,'g'))].map(m=>m[1]);
+ const where=order('stop'),why=[];
+ handleWorkshop('stop-plate',ctx);why.push(...order('why'));
+ assert.equal(where.length,3);assert.equal(why.length,3);
+ // Faults come cold, flat, gap. The k-th fault's answer is never the k-th button, in either question.
+ ['cold','flat','gap'].forEach((fault,k)=>{
+  assert.notEqual(where.indexOf('stop-'+faultPart[fault]),k,'where: '+fault);
+  assert.notEqual(why.indexOf('why-'+fault),k,'why: '+fault);
+ });
+ // From the start, the first button of each question is wrong.
+ const t=fresh();run();
+ handleWorkshop(where[0],ctx);assert.equal(workshopProbe(t).stop,'','the first place button is not the answer');
+ handleWorkshop('stop-plate',ctx);handleWorkshop(why[0],ctx);assert.equal(workshopProbe(t).why,'','the first reason button is not the answer');
+ // The right answers still finish as before.
+ fresh();finish();assert.equal(currentTrialValid(state.lab.workshop),true);
 });
 test('moving a part after a good run asks for a new run',()=>{
  const s=fresh();

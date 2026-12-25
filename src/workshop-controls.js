@@ -16,7 +16,9 @@ export function previousTrial(trials){
 // The answers live for the run they read: a new run asks again.
 export const faultPart={cold:'plate',flat:'ramp',gap:'funnel'};
 export const faultFix={cold:'toggle-cold',flat:'ramp-tilt',gap:'funnel-fix'};
-export const faultReasons=[['cold','판이 차갑지 않아'],['flat','판이 평평해'],['gap','판 끝과 깔때기가 떨어져 있어']];
+// Shown in this order on purpose: faults come cold, flat, gap, so no reason sits in the same place as its turn.
+export const faultReasons=[['gap','판 끝과 깔때기가 떨어져 있어'],['cold','판이 차갑지 않아'],['flat','판이 평평해']];
+export const stopParts=['ramp','funnel','plate']; // the same rule for where the water stopped, out of step with the reasons too
 const probe={run:null,stop:'',why:''};
 export function liveRun(s){const last=s.trials.at(-1);return last&&last.signature===testCollector(s.parts,s.cold,s.angle).signature?last:null;}
 export function workshopProbe(s){
