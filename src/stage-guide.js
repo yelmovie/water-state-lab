@@ -1,4 +1,4 @@
-import {measureStatus,measureTask} from './freeze-measure.js';
+import {measureStatus,measureTask,specimenMovable} from './freeze-measure.js';
 import {coreTransfer} from './core-transfer.js';
 import {cupSummarySeen,activityReady,experimentActivities,heatingTrial,nextSortCard,sortCards,pipeStep} from './activity-model.js';
 import {currentTrialValid,testCollector,stageLessons,observations} from './domain.js';
@@ -55,7 +55,7 @@ export function experimentMove(n,state,final){
  if(n===3){
   const f=a.freeze,{stage}=measureStatus(f);
   if(stage==='measured'&&!f.predicted)return move('tap','얼면 물 윗면은 어떻게 될까?','빨간 선이 처음 물높이야. 오른쪽에서 네 생각을 골라 봐.','.freeze-guess');
-  return move('tap',measureTask(f),'화면의 큰 버튼으로 한 단계씩 해 보자. 같은 통과 같은 물을 유지해서 비교해.','[data-measure-action]');
+  return specimenMovable(f)?move('drag',measureTask(f),'통을 끌어 옮기거나 아래 단추를 눌러. 같은 통과 같은 물로 비교해.','[data-measure-drag],[data-measure-action]'):move('tap',measureTask(f),'같은 통과 같은 물로 한 단계씩 비교해.','[data-measure-action]');
  }
  if(n===4){
   const step=pipeStep(a.pipe);
