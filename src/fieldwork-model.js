@@ -65,6 +65,13 @@ export function transformationObserved(c,key){
  const p=phaseProcesses[key];
  return !!p&&c.marks.includes(key)&&(c.moves[key]!==p.source||c.moves[p.stage]==='compared'&&c.moves[p.clock]==='100');
 }
+// The four-branch road asks what turned into what once each change has run; it is the comparison step.
+const askStages={melt:'melted',evaporate:'observed',condense:'again'};
+export function transformAsk(c){
+ const kind=['freeze','melt','evaporate','condense'].find(k=>!transformationObserved(c,k));
+ if(!kind)return '';
+ return (kind==='freeze'?c.moves.freezeTray==='taken':phaseStatus(kind,c).stage===askStages[kind])?kind:'';
+}
 export function fieldReady(n,c){
  if(!c)return false;
  switch(n){

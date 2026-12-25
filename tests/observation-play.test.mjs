@@ -43,15 +43,15 @@ test('field playback uses its own process controls and never chooses an answer',
 });
 
 test('teacher-enabled playback pauses for a question and resumes after its answer without a student toggle',async()=>{
- const original=globalThis.document,main={dataset:{questionId:'sort-ice'}};
+ const original=globalThis.document,main={dataset:{questionId:'sort-water'}};
  globalThis.document={hidden:false,getElementById:()=>null,querySelector:s=>s==='.experiment-main'?main:null,dispatchEvent(){},addEventListener(){}};
- const s=initialState();s.settings.autoObservation=true;s.settings.observationPace=2;s.route=2;s.inquiry.sortProof='ice';const actions=[];
+ const s=initialState();s.settings.autoObservation=true;s.settings.observationPace=2;s.route=2;s.inquiry.sortProof='water';const actions=[];
  try{
   bindObservation(s,a=>actions.push(a));assert.equal(observationPlaying(),false);
   await new Promise(r=>setTimeout(r,350));assert.deepEqual(actions,[]);
-  s.activities.sort.placed.ice='solid';s.inquiry.sortProof='';main.dataset.questionId='';
+  s.activities.sort.placed.water='liquid';s.inquiry.sortProof='';main.dataset.questionId='';
   bindObservation(s,a=>actions.push(a));assert.equal(observationPlaying(),true);
-  await new Promise(r=>setTimeout(r,350));assert.equal(actions[0],'ix-sort-card-water');
+  await new Promise(r=>setTimeout(r,350));assert.equal(actions[0],'ix-sort-card-vapor');
   s.settings.autoObservation=false;bindObservation(s,a=>actions.push(a));const count=actions.length;
   await new Promise(r=>setTimeout(r,350));assert.equal(actions.length,count);assert.equal(observationPlaying(),false);
  }finally{stopObservation();globalThis.document=original;}

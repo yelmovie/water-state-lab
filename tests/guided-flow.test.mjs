@@ -16,7 +16,7 @@ test('automatic observation requires a new teacher opt-in without resetting save
  old.settings.autoObservation=true;assert.equal(restore().settings.autoObservation,true);
 });
 test('classification presents each unanswered picture and never fills a student answer',()=>{
- const s=initialState();assert.equal(guidedRoutineAction(2,s),'ix-sort-card-ice');
+ const s=initialState();assert.equal(guidedRoutineAction(2,s),'ix-sort-card-water');
  for(const card of sortCards){
   s.inquiry.sortProof=card.id;const q=guidedQuestion(2,s);assert.equal(q.id,'sort-'+card.id);
   assert.equal(q.choices.length,3);assert.equal(guidedRoutineAction(2,s),null);

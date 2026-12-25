@@ -12,6 +12,7 @@ import {playStoryFilm} from './story-film.js';
 import {residentReward,openResidentList,talkToResident,stageEndTalk,residentForStage} from './island-residents.js';
 import {bindObservation,observationPlaying,stopObservation} from './observation-play.js';
 import {guidedQuestion,handleGuidedAction} from './guided-flow.js';
+import {answerGate,lockHint,markAnswerLocks} from './answer-lock.js';
 import {assistStep} from './stage-assist.js';
 import {inquiryNotebook,wipe,observationClockBusy} from './inquiry.js';
 import {canvasTarget,loadSceneEngine} from './scene-loader.js';
@@ -69,7 +70,13 @@ function go(route){if(route==='home'||route==='map')state.dropReturn=false;if(ro
 let collectorSeen='';
 const finishActions={'act-complete-1':2,'act-complete-2':4,'act-complete-3':6,'act-complete-4':8};
 function baseAction(action){if(!action)return;if(handleActivity(action,ctx))return;handleWorkshop(action,ctx);}
+// Every action from a tap, a canvas or automatic observation passes the answer lock first.
 function routeAction(action){
+ const gate=answerGate(action,state,state.route===10?finalContext():null);
+ if(gate==='block')toast(lockHint(action,state));else routeTo(action);
+ if(gate!=='pass')markAnswerLocks(app,state);
+}
+function routeTo(action){
  if(handleGuidedAction(action,state)){
   persist();
   const host=document.getElementById('field-coldnight');
@@ -154,7 +161,7 @@ function experimentShell(n){
  const showLesson=!question&&currentTask?.kind==='next'&&(currentTask.title==='오늘 알게 된 것'||!!currentTask.lesson);
  const instruction=`<p id="stage-how"${showLesson?' class="building-guide-lesson"':''}>${esc(question?'답을 하나 골라 봐.':currentTask?.instruction||'화면의 안내를 따라 실험해 봐.')}</p>`;
  const guide=`<header class="building-guide"><button type="button" class="building-guide-npc" data-action="${field?'field-help':'stage-letter'}" aria-label="${npc.name}의 실험 안내"><img src="/assets/v2/resident-${npc.stage}.webp" alt="${npc.role}" draggable="false"></button><div class="building-guide-copy"><small>${esc(npc.spot)} · ${esc(npc.name)}</small><h1 id="stage-direction">${esc(question?question.prompt:currentTask?.title||({2:'물의 네 가지 변신',4:'물을 담고 추운 밤을 지켜봐',10:'온실에 물 모으기'})[field?n:0]||parts[n%2===0?1:0])}</h1>${showLesson?'':instruction}</div><nav class="building-parts" aria-label="이 건물의 실험">${nav}</nav><div class="building-guide-actions">${play}${speed}${hint}${auto&&n!==1?`<button type="button" class="guided-tools-toggle" data-action="guided-tools" aria-label="${manual?'관찰로 돌아가기':'직접 해보기'}" aria-pressed="${manual}">${icon('hand',20)}<span>${manual?'관찰로 돌아가기':'직접 해보기'}</span></button>`:''}</div>${showLesson?instruction:''}</header>`;
- const panel=question?`<aside class="guided-question-panel" aria-labelledby="guided-question-title"><span class="guided-question-label">❓ 문제</span><h2 id="guided-question-title">${esc(question.prompt)}</h2><div class="guided-question-choices">${question.choices.map(choice=>`<button type="button" class="btn" data-guided-answer data-action="${choice.action}">${esc(choice.label)}</button>`).join('')}</div>${question.note?`<p class="guided-question-note">${esc(question.note)}</p>`:''}<span class="guided-answer-after">👇 답을 하나 골라 줘</span></aside>`:'';
+ const panel=question?`<aside class="guided-question-panel" aria-labelledby="guided-question-title"><span class="guided-question-label">❓ 문제</span><h2 id="guided-question-title">${esc(question.prompt)}</h2><div class="guided-question-choices">${question.choices.map(choice=>`<button type="button" class="btn" data-guided-answer data-action="${choice.action}">${choice.art||''}${esc(choice.label)}</button>`).join('')}</div>${question.note?`<p class="guided-question-note">${esc(question.note)}</p>`:''}<span class="guided-answer-after">👇 답을 하나 골라 줘</span></aside>`:'';
  return `<div class="experiment-shell guided-shell scene-${n}">${header()}<main class="experiment-main${manual?' manual-tools':''}" data-guided-phase="${question?'question':'observe'}" data-question-id="${question?.id||''}" data-has-question="${!!question}"><div class="scene-workspace">${guide}<section class="activity-area" aria-label="큰 화면으로 관찰하는 실험">${field?fieldworkView(n):n<=8?activityView(n):n===9?workshopView():finalView()}</section>${panel}</div></main></div>`;
 }
 function notebook(){
@@ -329,7 +336,7 @@ export function render(){
   simplifyControls(route);mountCanvas(route,currentTask?.regions,revision);
  }
  bindObservation(state,routeAction,state.route===10?finalContext():null,persist,manualToolsRoute===route);
- if(typeof route==='number'){syncCoach(route,route<=8?getActivityProgress(route):workshopProgress(route),state.fieldwork.active===route,hasFieldSeal(route),currentTask);bindCompactGuide();markStageControls(app,currentTask);pinQuestion(app);integrateWorkspaceControls();}
+ if(typeof route==='number'){syncCoach(route,route<=8?getActivityProgress(route):workshopProgress(route),state.fieldwork.active===route,hasFieldSeal(route),currentTask);bindCompactGuide();markStageControls(app,currentTask);pinQuestion(app);integrateWorkspaceControls();markAnswerLocks(app,state);}
  app.querySelectorAll('details').forEach(d=>{if(d.closest('.workspace-controls')&&!d.matches('.essential-controls'))d.open=false;else if(openPanels.has(panelKey(d)))d.open=openPanels.get(panelKey(d));else if(d.matches(".workshop-keyboard")&&matchMedia("(max-width:800px)").matches)d.open=false;});
  for(const [id,value] of fieldSelections){const select=document.getElementById(id);if(select&&[...select.options].some(o=>o.value===value))select.value=value;}
  syncStorageNotice();

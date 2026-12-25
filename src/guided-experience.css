@@ -1044,3 +1044,24 @@
 .trial-result:empty{display:none}
 #freeze-measure .measure-lens figcaption{order:-1;padding:2px 8px;border-radius:10px;background:#fffdf4e8}
 .chain-record>figcaption,.chain-record .cup-summary-pair figcaption{display:inline-block;justify-self:center;padding:4px 12px;border-radius:12px;background:#fffdf4e8;color:#24474b;font-weight:700}
+
+/* 2026-12-26 answer lock (answer-lock.js): a wrong answer closes the choices until the record is looked at again. */
+.answer-locked,.guided-question-choices>.btn.answer-locked{opacity:.45;filter:grayscale(.6);cursor:not-allowed}
+.guided-question-choices>.btn.answer-locked:hover{background:inherit;border-color:inherit}
+.answer-lock-note{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#fff3c4;border:2px solid #e0a619;color:#4d3800;font:700 16px/1.4 var(--font-body,inherit)}
+.look-again{outline:4px solid #f0a800;outline-offset:3px;border-radius:14px;animation:look-again 1.3s ease-in-out infinite}
+@keyframes look-again{50%{outline-color:#ffd96a}}
+.reduce-motion .look-again{animation:none}
+@media (prefers-reduced-motion:reduce){.look-again{animation:none}}
+.record-look{display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;border-radius:12px}
+.record-look:focus-visible,.bench-legend:focus-visible,.change-look:focus-visible{outline:3px solid #2f7e64;outline-offset:2px}
+.record-look img{display:block;max-width:100%}
+.guided-shell .guided-question-panel>.answer-lock-note{display:block}
+.answer-lock-look{margin-left:6px;padding:4px 12px;border:2px solid #2f7e64;border-radius:999px;background:#fff;color:#1f5a46;font:inherit;font-weight:700;cursor:pointer}
+.answer-lock-look:focus-visible{outline:3px solid #2f7e64;outline-offset:2px}
+.measure-life .record-look{display:flex;justify-content:center;align-items:center;min-height:0;height:100%;width:100%}
+.bench-sample figcaption .record-look{display:grid;justify-items:center;gap:3px}
+button.bench-legend{display:block;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:10px}
+.process-board,.tray-comparison{position:relative}
+.change-look{position:absolute;inset:0;z-index:2;padding:0;border:0;background:transparent;border-radius:16px;cursor:pointer}
+.change-card{display:inline-flex;align-items:center;gap:4px;margin-right:10px}.change-card img{width:44px;height:44px;object-fit:contain;border-radius:8px;background:#f3fbff}.change-card b{font-size:18px;color:#3a6f86}

@@ -45,7 +45,6 @@
 .bench-mark{position:relative;display:block;height:100%;max-height:340px;min-height:0;min-width:0;width:100%;max-width:150px;aspect-ratio:110/264;padding:0;border:0;border-radius:14px;background:none}
 button.bench-mark{cursor:pointer}
 .bench-space-prompt{position:absolute;bottom:8%;left:3%;right:0;margin:auto;width:max-content;max-width:100%;padding:3px 7px;border:1px solid #97b9aa;border-radius:20px;background:#f9fff4;font:13px/1.3 var(--font-display);color:#357762}
-.bench-sample[data-risk="높음"] .bench-space-prompt,.bench-sample[data-risk="보통"] .bench-space-prompt{display:none}
 .bench-sample.is-marked .bench-space-prompt{background:#2f7e64;color:white}
 .bench-sample figcaption{display:grid;justify-items:center;gap:3px;width:100%;padding:6px;border:1.5px solid transparent;border-radius:10px;background:#fffcf5;text-align:center;font-size:clamp(13px,1.15vw,17px);line-height:1.25;word-break:keep-all}
 .bench-sample figcaption span{font-size:.9em}

@@ -56,8 +56,8 @@ function freezerArt(){return '<img class="bench-cabinet bench-cabinet-open" src=
 function sample({t,i},s,open){
  const r=pipeTrial(t.fill),result=results[r.risk],marked=s.marked&&s.chosen===i,fresh=justFrozen&&i===s.trials.length-1;
  const art=tubeArt(`bench-clip-${i}`,r.fill,{ice:r.expanded,popped:r.risk==='높음',space:marked});
- const tube=open?`<button type="button" class="bench-mark" data-action="act-pipe-mark-${i}" aria-label="물 ${r.fill} 시험관의 얼음 위에 남은 공간 확인하기" aria-pressed="${marked}">${art}<span class="bench-space-prompt">${r.safe?'남은 공간 찾기':'앞 결과'}</span></button>`:`<div class="bench-mark">${art}</div>`;
- return `<figure class="bench-sample ${fresh?'is-fresh':''} ${marked?'is-marked':''}" data-risk="${r.risk}">${tube}<figcaption><b>물 ${r.fill} → 얼음 ${r.expanded}</b><span>${marked?'선택했어 · 얼음 위 공간 '+r.space+'눈금':result.label}</span></figcaption></figure>`;
+ const tube=open?`<button type="button" class="bench-mark" data-action="act-pipe-mark-${i}" aria-label="물 ${r.fill} 시험관의 얼음 위에 남은 공간 확인하기" aria-pressed="${marked}">${art}<span class="bench-space-prompt">이 시험관 고르기</span></button>`:`<div class="bench-mark">${art}</div>`;
+ return `<figure class="bench-sample ${fresh?'is-fresh':''} ${marked?'is-marked':''}" data-risk="${r.risk}">${tube}<figcaption><button type="button" class="record-look" data-action="act-pipe-look"><b>물 ${r.fill} → 얼음 ${r.expanded}</b><span>${marked?'선택했어 · 얼음 위 공간 '+r.space+'눈금':result.label}</span></button></figcaption></figure>`;
 }
 function benchLine(s,done){
  if(done)return `물 ${s.trials[s.chosen].fill}만큼 담으니 얼어도 위쪽에 공간이 남았어. 이 기록으로 마을의 물통도 지켜 보자!`;

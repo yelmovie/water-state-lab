@@ -66,7 +66,7 @@ const control=(step,label,disabled=false)=>`<button type="button" class="activit
 export function measureView(f,{after='',next='',challenge=''}={}){
  const {stage,time}=measureStatus(f),done=stage==='compared',cold=['cooling','frozen'].includes(stage),waiting=['cooling','resting'].includes(stage),task=tasks[stage];
  const ice=f.phase==='ice',level=ice?iceLevel:startLevel;
- const pop=frozen=>`<figure><img src="/assets/learning/freeze-props-20261109/ice-pop-${frozen?'frozen':'soft'}.webp" alt="${frozen?'같은 쭈쭈바가 얼어 봉지가 부푼 모습':'얼리기 전, 주황색 물이 든 말랑한 쭈쭈바 봉지'}"><figcaption>${frozen?'얼린 뒤 · 부푼 봉지':'얼리기 전 · 말랑한 봉지'}</figcaption></figure>`;
+ const pop=frozen=>`<figure><button type="button" class="record-look" data-action="ix-freeze-record-${frozen?'frozen':'soft'}"><img src="/assets/learning/freeze-props-20261109/ice-pop-${frozen?'frozen':'soft'}.webp" alt="${frozen?'같은 쭈쭈바가 얼어 봉지가 부푼 모습':'얼리기 전, 주황색 물이 든 말랑한 쭈쭈바 봉지'}"></button><figcaption>${frozen?'얼린 뒤 · 부푼 봉지':'얼리기 전 · 말랑한 봉지'}</figcaption></figure>`;
  const life=f.talk>=3?'<img src="/assets/learning/pipe-burst-photo.webp" alt="얼음이 커지면서 갈라진 금속 배관과 틈 사이로 보이는 얼음">':pop(false)+(f.talk===2?pop(true):'');
  const at=specimenPlace(f),movable=specimenMovable(f);
  const item=`<div class="measure-specimen${movable?' is-movable':''}" ${movable?'data-measure-drag role="button" tabindex="0" aria-label="눈금통을 끌어 옮기기"':''}>${beaker(level,ice,false,[{level:60,color:'#d9483b',label:'처음 선'}])}<span>냉동용 눈금통</span></div>`;

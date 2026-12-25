@@ -3,13 +3,17 @@ import {cupSummarySeen,activityReady,experimentActivities,sortCards} from './act
 import {measureStatus} from './freeze-measure.js';
 import {pipeChoices,talkDone} from './freeze-talk.js';
 import {currentNight,nightFills,reasons} from './cold-night-model.js';
-import {chapterState,fieldAction,fieldReady} from './fieldwork-model.js';
+import {chapterState,fieldAction,fieldReady,transformAsk} from './fieldwork-model.js';
 import {currentTrialValid} from './domain.js';
 import {coreTransfer} from './core-transfer.js';
 
 const question=(id,prompt,choices,note='')=>({id,prompt,choices,note});
 const choices=(prefix,items)=>items.map(([value,label])=>({label,action:prefix+value}));
-const where=[['air','공기 중 수증기로 바뀌었어'],['cup','컵 안에 그대로 있어'],['floor','바닥으로 흘러내렸어']];
+const where=[['floor','바닥으로 흘러내렸어'],['air','공기 중 수증기로 바뀌었어'],['cup','컵 안에 그대로 있어']];
+// Picture cards for the four-branch road. One fixed order, so the answers sit in the 3rd, 1st, 4th and 2nd place in turn.
+const look={ice:'/assets/learning/real-ice.webp',water:'/assets/learning/explain-chain-20261225/water-drop.webp',vapor:'/assets/learning/explain-chain-20261225/air-vapor.webp'};
+const changeCards=[['melt','얼음 → 물','ice','water'],['condense','수증기 → 물방울','vapor','water'],['freeze','물 → 얼음','water','ice'],['evaporate','물 → 수증기','water','vapor']];
+const card=(from,to)=>`<span class="change-card" aria-hidden="true"><img src="${look[from]}" alt="" draggable="false"><b>→</b><img src="${look[to]}" alt="" draggable="false"></span>`;
 export const guidedVisitComplete=(n,state)=>state.pages.includes(n)||(n<=8&&state.completed.includes(Math.ceil(n/2)))||(n===9&&state.completed.includes(5))||(n===10&&state.restored);
 
 /** Pure descriptor used by both the screen and its automatic observation controller. */
@@ -17,6 +21,8 @@ export function guidedQuestion(n,state,final=null){
  const a=experimentActivities(n,state),q=state.inquiry;
  if(state.fieldwork.active===n){
   const c=state.fieldwork.chapters[n];
+  const kind=n===2&&c?transformAsk(c):'';
+  if(kind)return question('change-'+kind,'무엇이 무엇으로 바뀌었지?',changeCards.map(([id,label,from,to])=>({label,action:`guide-change-${kind}-${id}`,art:card(from,to)})),'처음과 나중 그림을 나란히 살펴보고 골라 봐.');
   if(n===4&&c&&!currentNight(c)&&!fieldReady(4,c))return question('night-reason','통 위쪽에 물을 채우지 않은 공간을 남긴 까닭은 뭘까?',choices('guide-night-reason-',reasons.map(r=>[r.id,r.label])),c.selected?c.message:'사흘 밤 동안 통과 얼음이 어떻게 달라졌는지 떠올려 봐.');
   return null;
  }
@@ -39,10 +45,10 @@ export function guidedQuestion(n,state,final=null){
  }
  if(n===5&&a.draw.strokes.some(s=>s.length>=3)){
   if(!q.drawPrediction)return question('draw-prediction','어느 물그림이 먼저 마를까?',choices('ix-draw-predict-',[['thin','A · 물을 조금 묻힌 그림'],['thick','B · 물을 많이 묻힌 그림'],['same','비슷할 것 같아']]),'같은 바닥과 환경에서 물의 양만 비교해.');
-  if(a.draw.time>=110&&a.draw.faster!=='thin')return question('draw-result','관찰했을 때 어느 그림이 먼저 말랐어?',choices('ix-draw-answer-',[['thin','A가 먼저 말랐어'],['thick','B가 먼저 말랐어'],['same','동시에 말랐어']]),'가운데 기록과 마지막 기록을 비교해 봐.');
+  if(a.draw.time>=110&&a.draw.faster!=='thin')return question('draw-result','관찰했을 때 어느 그림이 먼저 말랐어?',choices('ix-draw-answer-',[['thick','B가 먼저 말랐어'],['same','동시에 말랐어'],['thin','A가 먼저 말랐어']]),'가운데 기록과 마지막 기록을 비교해 봐.');
   if(a.draw.faster==='thin'&&a.draw.destination!=='air')return question('draw-destination','그림에 있던 물은 어디로 갔을까?',choices('ix-draw-where-',where));
  }
- if(n===6&&a.compare.baseline&&a.compare.records.some(r=>r.boiling)&&['surface','inside','level'].every(k=>a.compare.pins.includes(k))&&a.compare.destination!=='air')return question('heat-destination','줄어든 물도 5장 물그림의 물과 같은 곳으로 갔을까?',choices('ix-heat-where-',[['air',state.activities.draw?.destination==='air'?'응, 5장 내 기록처럼 공기 중 수증기가 됐어':'응, 공기 중 수증기가 됐어'],['cup','아니, 컵 안에 그대로 있어'],['floor','아니, 바닥으로 흘러내렸어']]),'A는 표면에서, 끓는 B는 물속에서도 변화가 일어났어.');
+ if(n===6&&a.compare.baseline&&a.compare.records.some(r=>r.boiling)&&['surface','inside','level'].every(k=>a.compare.pins.includes(k))&&a.compare.destination!=='air')return question('heat-destination','줄어든 물도 5장 물그림의 물과 같은 곳으로 갔을까?',choices('ix-heat-where-',[['cup','아니, 컵 안에 그대로 있어'],['floor','아니, 바닥으로 흘러내렸어'],['air',state.activities.draw?.destination==='air'?'응, 5장 내 기록처럼 공기 중 수증기가 됐어':'응, 공기 중 수증기가 됐어']]),'A는 표면에서, 끓는 B는 물속에서도 변화가 일어났어.');
  if(n===7&&!q.dewHypothesis)return question('dew-source','차가운 컵 바깥의 물방울은 어디서 왔을까?',choices('ix-dew-predict-',[['inside','컵 안의 물이 밖으로 나왔어'],['air','공기 중 수증기에서 왔어'],['unknown','아직 잘 모르겠어']]),'먼저 예상한 뒤 두 컵을 같은 시간 동안 관찰할 거야.');
  if(n===8&&activityReady(7,a)&&cupSummarySeen(a.explain)&&!q.transferPrediction)return question('bottle-prediction','새 음료병에서도 물방울이 생길까?',choices('ix-transfer-predict-',[['cold','차가운 병 바깥에 생길 거야'],['both','두 병 모두 생길 거야'],['neither','두 병 모두 안 생길 거야']]),'컵에서 본 증거를 새 병에도 적용해 봐.');
  if(n===10){
@@ -75,6 +81,16 @@ export function guidedRoutineAction(n,state,final=null){
 
 /** Only the small operations absent from the old manual control set live here. */
 export function handleGuidedAction(action,state){
+ // The four-branch road: the comparison step is now this question. A wrong card changes nothing but the message.
+ const change=/^guide-change-(freeze|melt|evaporate|condense)-(freeze|melt|evaporate|condense)$/.exec(action);
+ if(change||action==='guide-change-look'){
+  const c=state.fieldwork.chapters[2];
+  if(!change||state.route!==2||state.fieldwork.active!==2||!c||transformAsk(c)!==change[1])return true;
+  const [,kind,pick]=change;
+  if(pick!==kind){state.fieldwork.chapters[2]={...c,message:'처음과 나중 그림을 눌러 무엇이 무엇으로 바뀌었는지 다시 봐.'};return true;}
+  state.fieldwork.chapters[2]=kind==='freeze'?fieldAction(2,c,'freeze-tray',{step:'compare'}):fieldAction(2,c,'phase-process',{kind,step:'compare'});
+  return true;
+ }
  const fill=/^guide-night-fill-([123])-([012])$/.exec(action),reason=/^guide-night-reason-(dry|grow|heavy)$/.exec(action);
  if(!fill&&!reason)return false;
  if(state.route!==4||state.fieldwork.active!==4)return true;

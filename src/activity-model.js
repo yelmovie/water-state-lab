@@ -50,13 +50,14 @@ export function pipeFinding(fill){const t=pipeAssessment(fill);return `얼음 ${
 export const dryTraceDuration=thickness=>thickness==='thin'?60:110;
 export function dryTrace(thickness,time){return limit(1-time/dryTraceDuration(thickness),0,1);}
 export function dewTrial(time,cold=true){return {time:limit(time),cold,drops:cold?Math.floor(limit(time)/5):0,mass:cold?250+limit(time)/50:250};}
+// Cards come liquid, gas, solid so pressing the answers left to right never matches them.
 export const sortCards=[
- {id:'ice',name:'접시 안의 얼음',label:'접시 안의 얼음',type:'solid',art:'ice',proof:'그릇을 바꿔도 모양이 그대로야.',source:'실험 기록'},
  {id:'water',name:'물병 속의 물',label:'물병 속의 물',type:'liquid',art:'jug',proof:'담긴 그릇에 맞게 모양이 바뀌었어.',source:'실험 기록'},
  {id:'vapor',name:'천이 마르면서 공기로 간 물',label:'천이 마르면서\n공기로 간 물',type:'gas',art:'cloth',proof:'물은 보이지 않는 수증기로 변했어. 천 자체를 분류하는 게 아니야.',source:'실험 기록'},
- {id:'frost',name:'냉동실 안의 얼음',label:'냉동실 안의 얼음',type:'solid',art:'ice',proof:'얼음은 고체 상태의 물이야.',source:'새로운 생활 장면'},
+ {id:'ice',name:'접시 안의 얼음',label:'접시 안의 얼음',type:'solid',art:'ice',proof:'그릇을 바꿔도 모양이 그대로야.',source:'실험 기록'},
  {id:'rain',name:'화분에 부어 주는 물',label:'화분에 부어 주는 물',type:'liquid',art:'seedling',proof:'흐르고 그릇에 담기는 물은 액체야.',source:'새로운 생활 장면'},
- {id:'laundry',name:'빨래가 마르면서 공기로 간 물',label:'빨래가 마르면서\n공기로 간 물',type:'gas',art:'cloth',proof:'빨래의 물은 증발해 눈에 보이지 않는 수증기가 돼.',source:'새로운 생활 장면'}
+ {id:'laundry',name:'빨래가 마르면서 공기로 간 물',label:'빨래가 마르면서\n공기로 간 물',type:'gas',art:'cloth',proof:'빨래의 물은 증발해 눈에 보이지 않는 수증기가 돼.',source:'새로운 생활 장면'},
+ {id:'frost',name:'냉동실 안의 얼음',label:'냉동실 안의 얼음',type:'solid',art:'ice',proof:'얼음은 고체 상태의 물이야.',source:'새로운 생활 장면'}
 ];
 // Optional replay goals after a stage is finished. Both bonus scenes tempt a "gas" answer but are visible liquid water.
 export const hiddenScenes=[

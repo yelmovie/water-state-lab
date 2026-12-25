@@ -256,6 +256,8 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
    const photo=this.textures.get('pouring-glass').getSourceImage();
    this.text(210,22,'A · 가열하지 않음',22);this.text(510,22,'B · 전기 가열판',22);
    for(const x of [210,510])this.panel(x-122,43,244,268);
+   // Pressing a cup reads its water level again (answer-lock.js counts it as looking).
+   this.zone(210,177,244,268,()=>this.action('ix-heat-cup-a'));this.zone(510,177,244,268,()=>this.action('ix-heat-cup-b'));
    const plate=this.textures.exists('hotplate')?this.add.image(510,base,'hotplate').setOrigin(.5,.2875).setDisplaySize(220,220*400/520).setName('heat-hotplate').setDepth(1):null;
    const plateGlow=this.add.graphics().setDepth(2),caption=this.text(360,320,'처음 선과 지금 물높이를 비교해 봐.',17);
    this.tick=t=>{

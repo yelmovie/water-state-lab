@@ -56,13 +56,14 @@ function dewCurrentHTML(){const d=a().dew,time=observationTime(7);if(!d.wiped.in
 // 8장: the child builds the explanation from three cards before the summary appears. A wrong card brings back their cup record.
 let chainMiss=false;
 const chainOrder=['air','cold','drops'],chainLabels={air:'공기 중 수증기',cold:'차가운 표면',drops:'물방울'};
-function cupRecordPair(props){return `<div class="cup-summary-pair"><figure><img src="${props}cup-wet.webp" alt="겉면에 물방울이 맺힌 차가운 컵"><figcaption>차가운 컵 · 물방울이 맺힘</figcaption></figure><figure><img src="${props}cup-sealed.webp" alt="겉면이 마른 실온 컵"><figcaption>실온 컵 · 변화 없음</figcaption></figure></div>`;}
+// In the chain view the two cup pictures are buttons: after a wrong link, looking at both again opens the links (answer-lock.js).
+function cupRecordPair(props,press=false){const pic=(key,file,alt)=>press?`<button type="button" class="record-look" data-action="ix-cup-record-${key}"><img src="${props}${file}" alt="${alt}"></button>`:`<img src="${props}${file}" alt="${alt}">`;return `<div class="cup-summary-pair"><figure>${pic('wet','cup-wet.webp','겉면에 물방울이 맺힌 차가운 컵')}<figcaption>차가운 컵 · 물방울이 맺힘</figcaption></figure><figure>${pic('sealed','cup-sealed.webp','겉면이 마른 실온 컵')}<figcaption>실온 컵 · 변화 없음</figcaption></figure></div>`;}
 function explanationActivity(){
  const observations=experimentActivities(8,state),e=observations.explain,i=q();
  if(!activityReady(7,observations))return shell(8,'<div class="stage-guard"><img src="/assets/v2/rescue-reward.webp" alt="" width="200" height="183"><h3>먼저 컵 실험을 마쳐 줘</h3><p>두 컵에 물방울이 어떻게 맺히는지 살펴보자.</p></div>',btn('컵 실험으로','act-go-7','primary'));
  const props='/assets/learning/experiment-props-20261107/';
  if(!e.summarySeen&&e.chain.join(',')!==chainOrder.join(',')){
-  return shell(8,`<div class="activity-stage-caption">내 설명 만들기 · 수증기는 눈에 보이지 않아</div><div class="evidence-pictures chain-board"><ol class="chain-slots" aria-label="내 설명">${['어디에서?','무엇을 만나?','어떤 모습으로?'].map((label,k)=>`<li class="${e.chain[k]?'is-filled':''}">${e.chain[k]?chainLabels[e.chain[k]]:label}</li>`).join('')}</ol></div>${chainMiss?`<figure class="chain-record"><figcaption>7장 내가 닦았던 컵 기록</figcaption>${cupRecordPair(props)}</figure>`:''}`,`<h3>물방울은 어떻게 생겼을까?</h3><p>카드를 끌어 왼쪽 칸부터 채워 봐. 눌러서 놓아도 돼.</p><div class="chain-cards" role="group" aria-label="설명 카드">${['drops','air','cold'].filter(k=>!e.chain.includes(k)).map(k=>btn(chainLabels[k],'ix-chain-'+k,'wide')).join('')}</div>`);
+  return shell(8,`<div class="activity-stage-caption">내 설명 만들기 · 수증기는 눈에 보이지 않아</div><div class="evidence-pictures chain-board"><ol class="chain-slots" aria-label="내 설명">${['어디에서?','무엇을 만나?','어떤 모습으로?'].map((label,k)=>`<li class="${e.chain[k]?'is-filled':''}">${e.chain[k]?chainLabels[e.chain[k]]:label}</li>`).join('')}</ol></div>${chainMiss?`<figure class="chain-record"><figcaption>7장 내가 닦았던 컵 기록</figcaption>${cupRecordPair(props,true)}</figure>`:''}`,`<h3>물방울은 어떻게 생겼을까?</h3><p>카드를 끌어 왼쪽 칸부터 채워 봐. 눌러서 놓아도 돼.</p><div class="chain-cards" role="group" aria-label="설명 카드">${['drops','air','cold'].filter(k=>!e.chain.includes(k)).map(k=>btn(chainLabels[k],'ix-chain-'+k,'wide')).join('')}</div>`);
  }
  if(!e.summarySeen){
   return shell(8,`<article class="cup-summary">${cupRecordPair(props)}<div class="cup-summary-copy"><h2>차가운 컵에만 물방울이 맺혔어</h2><p>입구를 막고 두 컵을 닦은 뒤, 차가운 컵에만 물방울이 생겼어.</p><p>공기 중의 보이지 않는 수증기가 차가운 겉면에 닿아 물방울로 바뀌었어. 이걸 <strong>응결</strong>이라고 해.</p>${btn('관찰 마치기','act-cup-finish','primary')}<details class="science-detail"><summary>추가 탐구</summary>${btn('음료병에서도 확인하기','act-cup-summary')}</details></div></article>`,'');
@@ -154,6 +155,8 @@ export function handleInquiry(action,ctx){if(!action.startsWith('ix-'))return fa
  else if(c==='bottle-start'){if(!cupSummarySeen(s.explain)||!i.transferPrediction)return true;s.explain.bottleWiped=true;s.explain.time=0;s.explain.transfer=false;void playCue('wipe');}
  else if(c.startsWith('heat-where-')&&s.compare.baseline&&s.compare.records.some(r=>r.boiling)){if(c==='heat-where-air'){s.compare.destination='air';toast('맞아! 두 컵의 물 모두 수증기가 되어 공기 중으로 갔어.',{visual:false});void playCue('success');}else{toast('흘린 물은 없고 물높이만 낮아졌어. 물이 어떤 모습으로 바뀌었을까?');void playCue('error');}}
  else if(c==='freeze-overlay'){i.freezeOverlay=!i.freezeOverlay;}
+ else if(c.startsWith('cup-record-')||c.startsWith('freeze-record-')){}
+ else if(c==='heat-cup-a'||c==='heat-cup-b'){const t=heatingTrial(s.compare.heat,observationTime(n));toast(c==='heat-cup-a'?`A · 가열하지 않았는데 물높이가 ${t.room}까지 낮아졌어. 흘린 물은 없어.`:`B · ${t.boiling?'물속에서 기포가 올라오고 ':''}물높이가 ${t.heated}까지 낮아졌어. 흘린 물은 없어.`);} // looking again at a record; answer-lock.js counts it
  else if(c.startsWith('lens-')){i.lens=c.slice(5);const t=heatingTrial(s.compare.heat,observationTime(n));if(!s.compare.baseline)toast('가열하지 않은 두 물을 먼저 기록해 줘.');else if(t.time>=30&&(i.lens!=='inside'||t.boiling)&&!s.compare.pins.includes(i.lens))s.compare.pins.push(i.lens);}
  else return false;update();return true;
 }
