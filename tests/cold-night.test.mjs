@@ -144,3 +144,21 @@ test('a cleared night stays on screen as its morning before the next night opens
   assert.match(html,/data-outcome="ok"/);
  }
 });
+
+test('the fill line and the early warning open only after two failed tries of that night',()=>{
+ let c=chapterState(4);
+ const first=coldNightMarkup(c,{phase:'fill'});
+ assert.doesNotMatch(first,/cold-fill-line|cold-risk|점선까지/);
+ c=freeze(fill(c,1,0,30),1);
+ assert.doesNotMatch(coldNightMarkup(c,{phase:'fill'}),/cold-fill-line|cold-risk/,'one failure is not enough');
+ c=freeze(fill(c,1,0,40),1);
+ assert.match(coldNightMarkup(c,{phase:'fill'}),/cold-fill-line/);
+ c=freeze(fill(c,1,0,70),1);
+ assert.doesNotMatch(coldNightMarkup(c,{phase:'fill'}),/cold-fill-line/,'the next night starts hidden again');
+});
+
+test('guessing does not clear the third night: 165 of the 9,261 five-step fills pass',()=>{
+ let pass=0,all=0;
+ for(let a=0;a<=100;a+=5)for(let b=0;b<=100;b+=5)for(let d=0;d<=100;d+=5){all++;if(nightTrial(3,[a,b,d]).ok)pass++;}
+ assert.equal(all,9261);assert.equal(pass,165);
+});

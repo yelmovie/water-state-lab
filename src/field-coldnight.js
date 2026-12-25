@@ -57,8 +57,8 @@ function vesselCard(kind,index,fill,ui,target=null){
  </div>`;
 }
 const amountMessage=(total,need)=>total<need?`목표까지 ${need-total} 남았어`:'목표량을 채웠어';
-function meter(total,need,capacity,filling){
- return `<section class="cold-goal" aria-label="오늘의 물 채우기 목표"><div class="cold-goal-copy"><strong>내일 쓸 물 <b>${need} 이상</b></strong>${filling?'<span>점선까지 나눠 담아 봐. 닫는 통 위에는 빈자리를 남겨.</span>':''}</div><div class="cold-meter" data-enough="${total>=need}"><p>${filling?'지금 담은 물':'녹여 쓸 물'} <b data-total>${total}</b> <span data-amount-message>${amountMessage(total,need)}</span></p><div class="cold-gauge" aria-hidden="true"><i data-gauge style="width:${total/capacity*100}%"></i><u style="left:${need/capacity*100}%"></u></div></div></section>`;
+function meter(total,need,capacity,filling,guide){
+ return `<section class="cold-goal" aria-label="오늘의 물 채우기 목표"><div class="cold-goal-copy"><strong>내일 쓸 물 <b>${need} 이상</b></strong>${guide?'<span>점선까지 나눠 담아 봐. 닫는 통 위에는 빈자리를 남겨.</span>':''}</div><div class="cold-meter" data-enough="${total>=need}"><p>${filling?'지금 담은 물':'녹여 쓸 물'} <b data-total>${total}</b> <span data-amount-message>${amountMessage(total,need)}</span></p><div class="cold-gauge" aria-hidden="true"><i data-gauge style="width:${total/capacity*100}%"></i><u style="left:${need/capacity*100}%"></u></div></div></section>`;
 }
 function say(text,extra=''){
  return `<div class="cold-bubble"><img src="/assets/v2/resident-4.webp" width="96" height="96" alt="뚝딱"><div role="status"><p>${esc(text)}</p>${extra}</div></div>`;
@@ -85,15 +85,16 @@ export function coldNightMarkup(c,ui){
  const night=ui.phase==='fill'?currentNight(c):nights[ui.trial.night-1];
  if(!night)return reasonView(c);
  const fills=nightFills(c,night),total=fills.reduce((a,b)=>a+b,0),result=ui.phase==='result'?ui.trial:null,filling=ui.phase==='fill';
- const target=filling?Math.ceil(night.need/night.vessels.length):null;
  const failures=c.tested.filter(t=>t.value===night.id&&!t.ok).length,hint=ui.trial?retryHint(ui.trial,failures):'';
+ // The fill line and the closed-vessel warning would make the night a trace-the-line task: they open only after two failed tries.
+ const target=filling&&failures>=2?Math.ceil(night.need/night.vessels.length):null;
  const carried=ui.phase==='fill'&&night.id===1&&c.moves['bench-fill']&&!c.tested.length?`앞 실험에서 찾은 물 ${c.moves['bench-fill']}만큼을 담아 왔어. 내일 쓸 물은 70만큼이야. 양을 확인하고 밤 동안 어떻게 되는지 보자.`:'';
  const line=ui.phase==='freezing'?'해가 졌어. 추운 밤 동안 물이 얼고 있어. 얼음이 커지는 모습을 지켜봐!':result?c.message:ui.trial?(hint||'물의 양을 바꿔서 다시 해 봐.'):carried||briefs[night.id-1];
  const next=result?(result.ok?(night.id===3?'왜 물을 가득 채우지 않았을까?':'다음 날 물 준비하기'):'다시 채워 보기'):'';
  return `<div class="cold-yard" data-sky="${ui.phase==='freezing'?'night':result?'morning':'dusk'}">
   <div class="cold-snow" aria-hidden="true"></div>
   <div class="cold-intro">${top(c,night)}${say(line,next?`<button type="button" class="btn primary" data-night-next>${next}</button>`:'')}</div>
-  ${meter(result?result.kept:total,night.need,night.vessels.length*100,filling)}
+  ${meter(result?result.kept:total,night.need,night.vessels.length*100,filling,target!==null)}
   <div class="cold-row" style="--count:${night.vessels.length}">${night.vessels.map((kind,i)=>vesselCard(kind,i,fills[i],ui,target)).join('')}</div>
   <div class="cold-side">
    <div class="cold-night-watch"><div class="night-sky-symbol" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ui.phase==='freezing'?'<path d="M28 7A14 14 0 1 0 33 29 15 15 0 0 1 28 7Z" fill="currentColor"/>':'<circle cx="20" cy="20" r="8" fill="currentColor"/><path d="M20 2v5m0 26v5M2 20h5m26 0h5M7 7l4 4m18 18 4 4M7 33l4-4m18-18 4-4"/>'}</svg></div><b>${ui.phase==='fill'?'해가 지기 전':ui.phase==='freezing'?'추운 밤 · 물이 얼어요':'다음 날 아침'}</b><p>${ui.phase==='fill'?'물의 양과 물을 채우지 않은 공간을 확인해.':ui.phase==='freezing'?'물을 더 넣지 않아도 얼음이 커져.':'밤사이 통이 어떻게 달라졌을까?'}</p>${ui.phase==='fill'?'<button type="button" class="btn primary" data-night-start>물을 담았어 · 밤 지켜보기</button>':''}</div>
@@ -116,7 +117,7 @@ export function bindColdNight(host,get,set){
   const water=host.querySelector(`[data-level="${index}"]`),surface=host.querySelector(`[data-surface="${index}"]`);
   water?.setAttribute('y',y);water?.setAttribute('height',Math.max(0,260-y));water?.setAttribute('opacity',fills[index]?1:0);
   surface?.setAttribute('cy',y);surface?.setAttribute('rx',surfaceWidth(kind,fills[index],y));surface?.setAttribute('opacity',fills[index]?1:0);
-  host.querySelector(`.cold-vessel[data-index="${index}"]`)?.toggleAttribute('data-fill-risk',fillRisk(kind,fills[index]));
+  const card=host.querySelector(`.cold-vessel[data-index="${index}"]`);if(card?.querySelector('.cold-risk'))card.toggleAttribute('data-fill-risk',fillRisk(kind,fills[index]));
   host.querySelector(`[data-stream="${index}"]`)?.setAttribute('d',`M116 69Q112 100 116 ${y}`);host.querySelector(`[data-splash="${index}"]`)?.setAttribute('transform',`translate(116 ${y})`);
   const amount=host.querySelector(`[data-amount="${index}"]`);if(amount)amount.textContent=fills[index];
   const total=fills.reduce((a,b)=>a+b,0);
