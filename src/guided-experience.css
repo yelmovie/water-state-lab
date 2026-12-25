@@ -995,28 +995,26 @@
 /* 12-25 3장: 같은 통을 저울·냉동고·실온 준비대로 끌어 옮긴다(단추는 대체 조작). 돋보기는 저울 위 통의 눈금을 키워 처음 선·내 예상·얼린 뒤를 함께 보여 준다. */
 #freeze-measure .measure-stations{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr)}
 #freeze-measure .measure-station{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;min-height:0;overflow:visible}
-#freeze-measure .measure-art{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;container-type:size}
+#freeze-measure .measure-art{display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
 /* Each place box keeps its picture's own ratio, so the container lands on the shelf, the plate and the bench top. */
 #freeze-measure .measure-place{position:relative;width:100%;max-height:100%;margin:0 auto}
-/* Sized by the cell height (cqh) so the container and the lens above a place never leave the station. */
-#freeze-measure [data-measure-drop="freezer"] .measure-place{aspect-ratio:1;width:min(100%,96cqh)}
-#freeze-measure [data-measure-drop="scale"] .measure-place{aspect-ratio:1735/559;width:min(96%,120cqh)}
-#freeze-measure [data-measure-drop="bench"] .measure-place{aspect-ratio:3/2;width:min(100%,100cqh)}
+#freeze-measure [data-measure-drop="freezer"] .measure-place{aspect-ratio:1;max-width:min(100%,46vh)}
+#freeze-measure [data-measure-drop="scale"] .measure-place{aspect-ratio:1735/559;width:92%}
+#freeze-measure [data-measure-drop="bench"] .measure-place{aspect-ratio:3/2;max-width:min(100%,40vh)}
 #freeze-measure .measure-base{display:block;width:100%;height:100%;object-fit:contain}
 #freeze-measure .measure-place .measure-specimen{position:absolute;margin:0;width:auto;min-width:0;max-width:none;max-height:none;flex:none;z-index:2;aspect-ratio:340/300}
 #freeze-measure .measure-place .measure-specimen.guided-control:not(#field-canvas){position:absolute}
 #freeze-measure .measure-place .measure-specimen>span{display:none}
 #freeze-measure .measure-place .measure-specimen .beaker{display:block;width:100%;height:100%;max-height:none}
-#freeze-measure [data-measure-drop="freezer"] .measure-specimen{left:47%;bottom:50%;height:34%}
-#freeze-measure [data-measure-drop="scale"] .measure-specimen{left:2%;bottom:70%;height:150%}
+#freeze-measure [data-measure-drop="freezer"] .measure-specimen{left:50%;bottom:52%;height:24%}
+#freeze-measure [data-measure-drop="scale"] .measure-specimen{left:8%;bottom:70%;height:150%}
 #freeze-measure [data-measure-drop="bench"] .measure-specimen{left:20%;bottom:64%;height:80%}
 #freeze-measure .measure-place .measure-empty{position:absolute;inset:auto 0 -2px;min-height:0;font-size:18px}
 #freeze-measure .measure-specimen.is-movable{cursor:grab;touch-action:none;border-radius:14px}
 #freeze-measure .measure-specimen.is-movable:focus-visible,#freeze-measure .measure-specimen.is-picked{outline:4px solid #e0a92e;outline-offset:4px}
 #freeze-measure.is-moving-specimen .measure-station{border-style:dashed;border-color:#d8a43c}
 #freeze-measure.is-moving-specimen .measure-specimen{z-index:30;cursor:grabbing}
-#freeze-measure .measure-lens{position:absolute;right:0;bottom:62%;width:48%;margin:0;z-index:3;pointer-events:none;display:grid;gap:0}
-#freeze-measure .measure-lens figcaption{order:-1}
+#freeze-measure .measure-lens{position:absolute;right:2%;bottom:84%;width:44%;margin:0;z-index:3;pointer-events:none;display:grid;gap:0}
 #freeze-measure .measure-lens svg{display:block;width:100%;height:auto}
 #freeze-measure .measure-lens figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;font-size:18px;font-weight:700;line-height:1.3}
 #freeze-measure .measure-lens .lens-bg{fill:#f4fbfd}
@@ -1027,6 +1025,8 @@
 #freeze-measure .measure-lens .lens-guess{stroke:#55656b;stroke-width:16;stroke-dasharray:60 34}
 #freeze-measure .measure-lens .lens-ice{stroke:#14506e;stroke-width:20}
 #freeze-measure .measure-lens .is-start{color:#b5352a}#freeze-measure .measure-lens .is-guess{color:#4f6168}#freeze-measure .measure-lens .is-ice{color:#14506e}
+/* Short landscape phones: a smaller lens on the scale and no legend (the record cards below show the same numbers). */
+@media (max-height:520px){#freeze-measure .measure-lens{width:28%;right:-2%;bottom:30%}#freeze-measure .measure-lens figcaption{display:none}#freeze-measure [data-measure-drop="scale"] .measure-place{width:64%}#freeze-measure [data-measure-drop="scale"] .measure-specimen{height:110%;bottom:66%}}
 /* 12-25 온실: 멈춘 온실에서 빠진 부품(냉각팩·받이)을 끌거나 눌러서 제자리에 놓는다. */
 #field-greenhouse .cycle-parts{display:flex;gap:12px;align-items:stretch}
 #field-greenhouse .cycle-part{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:2px;width:112px;min-height:104px;padding:6px;border:2px solid #b9cfc6;border-radius:16px;background:#fffef6;cursor:grab;touch-action:none;font:inherit}
@@ -1034,6 +1034,8 @@
 #field-greenhouse .cycle-part span{font-size:18px;font-weight:700;color:#2f5450}
 #field-greenhouse .cycle-part.is-picked,#field-greenhouse .cycle-part:focus-visible{outline:4px solid #e0a92e;outline-offset:3px}
 #field-greenhouse .cycle-part.is-dragging{position:relative;z-index:40;cursor:grabbing;pointer-events:none;box-shadow:0 10px 24px #0003}
+/* Short landscape phones: a lower parts tray so the status line does not cover the path line. */
+@media (max-height:520px){#field-greenhouse .cycle-part{width:96px;min-height:60px;grid-template-columns:auto auto;grid-template-rows:none;gap:6px}#field-greenhouse .cycle-part img{width:40px;height:36px}}
 #field-greenhouse .cycle-drop{cursor:pointer}
 #field-greenhouse .cycle-drop rect{fill:#fffdf2;fill-opacity:.45;stroke:#c98f22;stroke-width:9;stroke-dasharray:30 18}
 #field-greenhouse .cycle-drop text{font-size:66px;font-weight:800;fill:#6b4c12;paint-order:stroke;stroke:#fffdf2;stroke-width:12px}
