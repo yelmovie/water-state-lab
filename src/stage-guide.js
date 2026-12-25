@@ -17,7 +17,7 @@ const board='.phaser-stage';
 const time=n=>`[data-time-magic],#inquiry-time-${n},[data-action="ix-forward"]`;
 const record=actions('ix-record');
 const next=['','act-next-1','act-complete-1','act-next-3','act-complete-2','act-next-5','act-complete-3','act-next-7','act-complete-4','complete-5'];
-const shortSteps=[[],['붓기','얼음 옮기기','물자국'],['고체','액체','기체'],['예상','얼리기','녹이기'],['가득 담기','덜 담기','남은 공간 찾기'],['그리기','시간 비교','물의 행방'],['B 가열','끓이기','물의 행방'],['닦기','겉면 비교','결과 확인'],['증거','설명 잇기','새 병'],['판 차갑게','기울이기','고치기'],['증상','고치기','물 보내기']];
+const shortSteps=[[],['붓기','얼음 옮기기','물자국'],['고체','액체','기체'],['예상','얼리기','녹이기'],['가득 담기','덜 담기','남은 공간 찾기'],['예상','시간 비교','물의 행방'],['B 가열','끓이기','물의 행방'],['닦기','겉면 비교','결과 확인'],['증거','설명 잇기','새 병'],['판 차갑게','기울이기','고치기'],['증상','고치기','물 보내기']];
 
 // What the learner expected, set against what happened. Empty when no prediction was made.
 function predictionNote(n,a,q){
@@ -50,7 +50,7 @@ export function experimentMove(n,state,final){
  }
  if(n===2){
   const s=a.sort,card=sortCards.find(c=>c.id===q.sortProof)||nextSortCard(s);
-  return move('tap',`‘${card.name}’, 물의 어떤 상태일까?`,'모양이 그대로면 고체, 그릇 따라 바뀌면 액체, 눈에 안 보이면 기체야.',board,[[597.5,71,215,72,22],[597.5,155,215,72,22],[597.5,239,215,72,22]]);
+  return move('tap',`‘${card.name}’, 물의 어떤 상태일까?`,'그릇에 담거나 손에 쥐면 모양이 어떻게 될지 떠올리고 골라 봐.',board,[[597.5,71,215,72,22],[597.5,155,215,72,22],[597.5,239,215,72,22]]);
  }
  if(n===3){
   const f=a.freeze,{stage}=measureStatus(f);
@@ -63,7 +63,7 @@ export function experimentMove(n,state,final){
   if(step==='add')return move('slide','가득 담은 물과도 비교해 봐','‘더 담기’를 누르거나 노란 손잡이를 올려 물을 더 담아 봐.','[data-bench-more],[data-bench-handle]');
   if(step==='reduce')return move('slide','이번엔 물을 덜 담아 봐','‘덜 담기’를 누르거나 노란 손잡이를 내려 봐. 물의 양만 바꾸고 똑같이 얼릴 거야.','[data-bench-less],[data-bench-handle]');
   if(step==='freeze')return move('drag',`물 ${a.pipe.fill}만큼 담은 시험관을 얼려 봐`,'물의 양이 바뀌었어. 냉동고에 넣고 오른쪽의 앞 시험관과 비교해 봐.','[data-bench-run]');
-  return move('tap','얼음 위에 공간이 남은 시험관을 찾아 봐','물을 덜 담으면 얼린 뒤에도 위쪽에 공간이 남아. 그 공간이 넉넉한 시험관을 눌러 봐.','[data-action^="act-pipe-mark-"]');
+  return move('tap','얼음 위에 공간이 남은 시험관을 찾아 봐','두 시험관에서 얼음 윗면과 입구 사이를 견줘 보고 눌러 봐.','[data-action^="act-pipe-mark-"]');
  }
  if(n===5){
   const s=a.draw;
@@ -80,7 +80,7 @@ export function experimentMove(n,state,final){
    if(!t.boiling)return move('tap','B의 물속에 기포가 생기는지 봐','시계로 시간을 보내며 B의 물속을 자세히 살펴봐.',time(n));
    return move('tap','기포가 올라오는 모습을 봐','시계로 시간을 보내면 끓는 모습이 기록돼.',time(n));
   }
-  return move('tap','두 컵에서 줄어든 물은 어디로 갔을까?','끓은 물도, 끓지 않은 물도 줄었어. 공통점을 골라 봐.','[data-action^="ix-heat-where-"]');
+  return move('tap','5장 물그림 기록과 이어 봐','끓은 물도, 끓지 않은 물도 줄었어. 내 기록과 같은 곳인지 골라 봐.','[data-action^="ix-heat-where-"]');
  }
  if(n===7){
   const s=a.dew;

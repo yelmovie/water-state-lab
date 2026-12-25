@@ -42,7 +42,7 @@ export function guidedQuestion(n,state,final=null){
   if(a.draw.time>=110&&a.draw.faster!=='thin')return question('draw-result','관찰했을 때 어느 그림이 먼저 말랐어?',choices('ix-draw-answer-',[['thin','A가 먼저 말랐어'],['thick','B가 먼저 말랐어'],['same','동시에 말랐어']]),'가운데 기록과 마지막 기록을 비교해 봐.');
   if(a.draw.faster==='thin'&&a.draw.destination!=='air')return question('draw-destination','그림에 있던 물은 어디로 갔을까?',choices('ix-draw-where-',where));
  }
- if(n===6&&a.compare.baseline&&a.compare.records.some(r=>r.boiling)&&['surface','inside','level'].every(k=>a.compare.pins.includes(k))&&a.compare.destination!=='air')return question('heat-destination','두 컵에서 줄어든 물은 어디로 갔을까?',choices('ix-heat-where-',where),'A는 표면에서, 끓는 B는 물속에서도 변화가 일어났어.');
+ if(n===6&&a.compare.baseline&&a.compare.records.some(r=>r.boiling)&&['surface','inside','level'].every(k=>a.compare.pins.includes(k))&&a.compare.destination!=='air')return question('heat-destination','줄어든 물도 5장 물그림의 물과 같은 곳으로 갔을까?',choices('ix-heat-where-',[['air',state.activities.draw?.destination==='air'?'응, 5장 내 기록처럼 공기 중 수증기가 됐어':'응, 공기 중 수증기가 됐어'],['cup','아니, 컵 안에 그대로 있어'],['floor','아니, 바닥으로 흘러내렸어']]),'A는 표면에서, 끓는 B는 물속에서도 변화가 일어났어.');
  if(n===7&&!q.dewHypothesis)return question('dew-source','차가운 컵 바깥의 물방울은 어디서 왔을까?',choices('ix-dew-predict-',[['inside','컵 안의 물이 밖으로 나왔어'],['air','공기 중 수증기에서 왔어'],['unknown','아직 잘 모르겠어']]),'먼저 예상한 뒤 두 컵을 같은 시간 동안 관찰할 거야.');
  if(n===8&&activityReady(7,a)&&cupSummarySeen(a.explain)&&!q.transferPrediction)return question('bottle-prediction','새 음료병에서도 물방울이 생길까?',choices('ix-transfer-predict-',[['cold','차가운 병 바깥에 생길 거야'],['both','두 병 모두 생길 거야'],['neither','두 병 모두 안 생길 거야']]),'컵에서 본 증거를 새 병에도 적용해 봐.');
  if(n===10){
