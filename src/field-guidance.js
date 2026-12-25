@@ -1,4 +1,4 @@
-import {cycleTask} from './greenhouse-cycle.js';
+import {cycleTask,cycleStatus} from './greenhouse-cycle.js';
 import {fieldMissions,fieldReady,coolingBaseline} from './fieldwork-model.js';
 import {move} from './stage-guide.js';
 
@@ -54,7 +54,7 @@ export function fieldTask(n,c){
   if(i>=0)step=move('connect',`${parts[i]}에서 다음 부품까지 이어 봐`,'물을 받을 바로 아래 부품을 찾아 선을 그어 봐. 두 부품을 차례로 눌러도 돼.',canvas);
   if(i>=0)zones=[[[165,55],[300,135],[450,210],[450,280],[450,350]][i].concat([80,78])];
  }
- if(n===10)step=move('tap',cycleTask(c),'준비하고, 기다리고, 관찰한 뒤 다음 과정으로 이어 봐.','[data-cycle-action]');
+ if(n===10)step=cycleStatus(c).stage==='stalled'?move('drag',cycleTask(c),'처음 물과 판 앞면을 견줘 보고, 빠진 부품을 끌어 제자리에 놓아. 눌러서 놓아도 돼.','[data-cycle-part],[data-cycle-drop]'):move('tap',cycleTask(c),'같은 시간을 보내며 처음 물, 판 앞면, 받이가 어떻게 되는지 봐.','[data-cycle-action]');
  if(done)step=move('next','주민의 부탁을 해결했어!','이번 구역에서 알아낸 것을 영상으로 정리해 봐.','[data-action="field-finish"]');
  return {...step,done,items,targets,zones,result:c.message,beforeCooling:before,afterCooling:after};
 }

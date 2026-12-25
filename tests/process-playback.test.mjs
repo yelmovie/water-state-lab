@@ -58,14 +58,15 @@ for(const pace of [.5,1,1.5,2]){const speed=pace*PACE; // engine rate
 
  test(`greenhouse evaporation and condensation advance at ${speed}×`,t=>{
   const h=playbackHarness(t,'cycle'),c=chapterState(10),settings={observationPace:pace};
-  const commit=(step,time)=>cycleAction(c,{step,time});commit('prepare');
+  const commit=(step,time)=>cycleAction(c,{step,time});c.moves.cycleMissing='cold';
   const cleanup=bindCycle(h.host,()=>c,commit,()=>false,settings);h.onCleanup(cleanup);
   h.click();assert.equal(h.frames.size,1,'waiting schedules an animation');
   h.advance(2250/speed);assert.equal(cycleStatus(c).time,50);assert.equal(cycleStatus(c).stage,'evaporating');
-  h.advance(2250/speed);assert.equal(cycleStatus(c).stage,'evaporated');assert.equal(h.frames.size,0);assert.equal(h.paints,1);
-  for(const step of ['observe','receiver','cool'])commit(step);
+  h.advance(2250/speed);assert.equal(cycleStatus(c).stage,'stalled');assert.equal(h.frames.size,0);assert.equal(h.paints,1);
+  commit('place-cold');
   h.click();h.advance(4500/speed);
-  assert.equal(cycleStatus(c).stage,'droplets');assert.equal(h.paints,2);assert.equal(h.frames.size,0);
+  assert.equal(cycleStatus(c).stage,'collected');assert.equal(h.frames.size,1,'the drops run into the receiver');
+  h.advance(3000);assert.equal(h.paints,2);assert.equal(h.frames.size,0);
  });
 }
 
@@ -85,7 +86,7 @@ test('freezing resumes its saved progress, honors live speed changes, and cancel
 
 test('greenhouse pauses when hidden and does not retain callbacks after leaving',t=>{
  const h=playbackHarness(t,'cycle'),c=chapterState(10),settings={observationPace:2};
- const commit=(step,time)=>cycleAction(c,{step,time});commit('prepare');
+ const commit=(step,time)=>cycleAction(c,{step,time});
  const cleanup=bindCycle(h.host,()=>c,commit,()=>false,settings);h.onCleanup(cleanup);
  h.click();h.advance(450/PACE);assert.equal(cycleStatus(c).time,20);
  h.doc.hidden=true;h.doc.dispatchEvent(new Event('visibilitychange'));
@@ -95,18 +96,14 @@ test('greenhouse pauses when hidden and does not retain callbacks after leaving'
  h.click();assert.equal(h.frames.size,0);
 });
 
-test('greenhouse finishes wiping before preparation and filling before collection',t=>{
- const h=playbackHarness(t,'cycle'),c=chapterState(10);
+test('greenhouse fills the receiver after the second wait, before the comparison',t=>{
+ const h=playbackHarness(t,'cycle'),c=chapterState(10);c.moves.cycleMissing='receiver';
  const commit=(step,time)=>cycleAction(c,{step,time});
  const cleanup=bindCycle(h.host,()=>c,commit,()=>false,{observationPace:1});h.onCleanup(cleanup);
- h.action.dataset.cycleAction='prepare';h.click();
- assert.equal(cycleStatus(c).stage,'start','preparation waits for the towel');
- h.advance(2000);assert.equal(cycleStatus(c).stage,'evaporating');
- for(const step of ['wait','observe','receiver','cool','wait'])commit(step,100);
- h.action.dataset.cycleAction='collect';h.click();
- assert.equal(cycleStatus(c).stage,'droplets','the receiver fills before collection is committed');
- h.advance(3000);assert.equal(cycleStatus(c).stage,'collected');
- assert.equal(h.frames.size,0);
+ commit('wait',100);commit('place-receiver');assert.equal(cycleStatus(c).stage,'fixed');
+ h.click();h.advance(10000);
+ assert.equal(cycleStatus(c).stage,'collected');assert.equal(h.frames.size,1,'the receiver fills on screen');
+ h.advance(3000);assert.equal(h.frames.size,0);
 });
 
 test('leaving during greenhouse wiping cancels preparation',t=>{

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {cycleStatus} from '../src/greenhouse-cycle.js';
 import assert from 'node:assert/strict';
 import {initialActivities,activityReady,validateActivities,prepareHeatingComparison,dryTrace} from '../src/activity-model.js';
 import {measureAction,measureStatus} from '../src/freeze-measure.js';
@@ -90,22 +91,39 @@ test('saved measurement process rejects impossible stages and clocks',()=>{
  a.freeze.processTime=44;a.freeze.processStage='invented';assert.equal(validateActivities(a),false);
 });
 
-test('greenhouse needs evaporation, a receiver, cold surface, elapsed condensation and comparison',()=>{
- let c=chapterState(10);
- const act=(step,time)=>c=fieldAction(10,c,'greenhouse-cycle',{step,time});
- act('cool');act('collect');act('compare');assert.equal(fieldReady(10,c),false);
- c=fieldAction(10,c,'run-cycle',{step:'evaporate',time:100});
- c=fieldAction(10,c,'run-cycle',{step:'condense'});
- assert.equal(fieldReady(10,c),false,'old instant buttons cannot complete a new mission');
- act('prepare');act('observe');assert.deepEqual(c.marks,[]);
- act('wait',70);act('wait',20);assert.equal(c.moves.cycleTime,'70');
- act('wait',100);act('observe');assert.deepEqual(c.marks,['evaporate']);
- act('cool');assert.equal(c.moves.cycleStage,'observed','receiver comes before cooling');
- act('receiver');act('cool');act('collect');assert.equal(fieldReady(10,c),false);
- act('wait',100);act('collect');assert.equal(fieldReady(10,c),false);
- act('compare');assert.equal(fieldReady(10,c),true);
- const raw=initialFieldwork();raw.chapters[10]=c;
- assert.equal(fieldReady(10,cleanFieldwork(JSON.parse(JSON.stringify(raw))).chapters[10]),true);
+test('greenhouse: a stopped greenhouse, the missing part, and four hand actions',()=>{
+ for(const missing of ['cold','receiver']){
+  let c=chapterState(10);c.moves.cycleMissing=missing;
+  const act=(step,time)=>c=fieldAction(10,c,'greenhouse-cycle',{step,time});
+  const other=missing==='cold'?'receiver':'cold';
+  // Pressing the visible controls in order does not finish the mission.
+  for(const step of ['compare','place-cold','place-receiver'])act(step);
+  c=fieldAction(10,c,'run-cycle',{step:'evaporate',time:100});c=fieldAction(10,c,'run-cycle',{step:'condense'});
+  assert.equal(fieldReady(10,c),false,'old instant buttons cannot complete a new mission');
+  act('wait',70);act('wait',20);assert.equal(c.moves.cycleTime,'70');
+  act('wait',100);assert.equal(c.moves.cycleStage,'stalled');assert.deepEqual(c.marks,['evaporate']);
+  act('wait',100);assert.equal(c.moves.cycleStage,'stalled','time alone cannot fix it');
+  act('place-'+other);assert.equal(c.moves.cycleStage,'stalled');assert.match(c.message,/다시 살펴봐/);assert.doesNotMatch(c.message,/냉각|받이를 놓/);
+  act('place-'+missing);assert.equal(c.moves.cycleStage,'fixed');
+  act('compare');assert.equal(fieldReady(10,c),false);
+  act('wait',100);assert.equal(c.moves.cycleStage,'collected');
+  act('compare');assert.equal(fieldReady(10,c),true);
+  const raw=initialFieldwork();raw.chapters[10]=c;
+  assert.equal(fieldReady(10,cleanFieldwork(JSON.parse(JSON.stringify(raw))).chapters[10]),true);
+ }
+});
+
+test('greenhouse: older saves in the middle of the eight-step version keep going',()=>{
+ for(const [old,now] of [['evaporated','stalled'],['observed','stalled'],['receiving','stalled'],['droplets','collected'],['condensing','condensing']]){
+  let c=chapterState(10);Object.assign(c.moves,{cycleSource:'process',cycleStage:old,cycleTime:'100'});c.marks=['evaporate'];
+  assert.equal(cycleStatus(c).stage,now);
+  const act=(step,time)=>c=fieldAction(10,c,'greenhouse-cycle',{step,time});
+  if(now==='stalled')act('place-cold');
+  if(now!=='collected')act('wait',100);
+  act('compare');assert.equal(fieldReady(10,c),true,old);
+ }
+ const done=chapterState(10);Object.assign(done.moves,{cycleSource:'process',cycleStage:'compared',cycleTime:'100'});done.marks=['evaporate','condense'];
+ assert.equal(fieldReady(10,done),true);
 });
 
 test('a completed old greenhouse keeps its stamp',()=>{

@@ -10,16 +10,19 @@ import {experimentMove} from '../src/stage-guide.js';
 const count=s=>s.replace(/[\s\p{P}\p{S}]/gu,'').length;
 
 test('the greenhouse status line stays one short thought per step and never answers before the observation',()=>{
- const c=chapterState(10),seen=[];
- for(const step of ['prepare','wait','observe','receiver','cool','wait','collect','compare']){
+ for(const missing of ['cold','receiver']){
+ const c=chapterState(10),seen=[];c.moves.cycleMissing=missing;
+ for(const step of ['wait','place-'+(missing==='cold'?'receiver':'cold'),'place-'+missing,'wait','compare']){
   cycleAction(c,{step,time:100});const {stage}=cycleStatus(c);
   assert.ok(count(c.message)<=(stage==='compared'?50:30),`${stage}: ${count(c.message)} letters — ${c.message}`);
   seen.push([stage,c.message]);
  }
- const c2=chapterState(10);cycleAction(c2,{step:'prepare'});
- assert.doesNotMatch(c2.message,/증발해|증발했/,'while the child is still watching the level, the line does not give the result away');
+ const c2=chapterState(10);cycleAction(c2,{step:'wait',time:40});
+ assert.equal(c2.message,'','while the child is still watching, the line does not give the result away');
+ const stalled=seen[0][1];assert.doesNotMatch(stalled,/냉각|차갑|받이가 없/,'the stalled line says what is seen, not what is missing');
  const sentences=seen.flatMap(([,m])=>m.split(/[.!?]\s*/).filter(Boolean));
  assert.equal(new Set(sentences).size,sentences.length,'no sentence is repeated on a later step');
+ }
 });
 
 test('after the 100 mL check, the bridge says the finding once and then names the unit',()=>{

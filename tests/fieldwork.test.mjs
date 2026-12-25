@@ -9,7 +9,7 @@ function process(c,kind){for(const step of processes[kind])c=fieldAction(2,c,'ph
 function solve(n){let c=chapterState(n);const act=(a,p)=>c=fieldAction(n,c,a,p),put=(item,target)=>act('place',{item,target});
  if(n===1)for(const item of ['water','ice'])for(const target of ['tall','wide'])put(item,target);
  if(n===2){c=freezeTray(c);for(const kind of Object.keys(processes))c=process(c,kind);}
- if(n===10)for(const step of ['prepare','wait','observe','receiver','cool','wait','collect','compare'])act('greenhouse-cycle',{step,time:100});
+ if(n===10){act('greenhouse-cycle',{step:'wait',time:100});act('greenhouse-cycle',{step:'place-'+c.moves.cycleMissing});act('greenhouse-cycle',{step:'wait',time:100});act('greenhouse-cycle',{step:'compare'});}
  if(n===3){for(const [item,target] of [['water','first'],['ice','middle'],['melt','last']])put(item,target);act('test');act('guess-weight',{guess:'same'});put('weight','balance');for(const item of ['water','ice','melt'])put(item,'pan');}
  if(n===4){for(const [night,count] of [[1,1],[2,2],[3,3]]){for(let index=0;index<count;index++)act('fill',{night,index,value:85});act('freeze-night',{night});}act('reason',{choice:'grow'});}
  if(n===6){for(let cell=0;cell<16;cell++)act('spread',{cell});act('test');put('destination','air');}

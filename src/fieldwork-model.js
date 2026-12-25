@@ -17,7 +17,7 @@ export const fieldMissions=[null,
  null,
  null,
  null,
- {title:'마지막 순환 회로',problem:'물이 모자란 온실에 물을 다시 보낼 수 있을까?',goal:'물 → 수증기 → 물방울의 길에 알맞은 도구를 연결해 봐.',type:'final',reward:'연구섬 복구 코어',ability:'증발과 응결을 이용한 물 수집 방법을 설명할 수 있어',next:'내 연구 기록과 복구 인증서가 남아요',standard:'4과10-03'}
+ {title:'마지막 순환 회로',problem:'물이 모자란 온실에 물을 다시 보낼 수 있을까?',goal:'멈춘 온실에서 빠진 것을 찾아 물을 다시 모아 봐.',type:'final',reward:'연구섬 복구 코어',ability:'증발과 응결을 이용한 물 수집 방법을 설명할 수 있어',next:'내 연구 기록과 복구 인증서가 남아요',standard:'4과10-03'}
 ];
 export function initialFieldwork(){return {version:2,introSeen:false,active:0,pending:'',briefed:[],chapters:{},ability:''};}
 export function chapterState(n){return {rulesVersion:2,moves:{},tested:[],marks:[],lines:[],spread:[],setting:100,selected:'',message:'',done:false};}

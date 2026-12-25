@@ -1027,3 +1027,14 @@
 #freeze-measure .measure-lens .lens-guess{stroke:#55656b;stroke-width:16;stroke-dasharray:60 34}
 #freeze-measure .measure-lens .lens-ice{stroke:#14506e;stroke-width:20}
 #freeze-measure .measure-lens .is-start{color:#b5352a}#freeze-measure .measure-lens .is-guess{color:#4f6168}#freeze-measure .measure-lens .is-ice{color:#14506e}
+/* 12-25 온실: 멈춘 온실에서 빠진 부품(냉각팩·받이)을 끌거나 눌러서 제자리에 놓는다. */
+#field-greenhouse .cycle-parts{display:flex;gap:12px;align-items:stretch}
+#field-greenhouse .cycle-part{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:2px;width:112px;min-height:104px;padding:6px;border:2px solid #b9cfc6;border-radius:16px;background:#fffef6;cursor:grab;touch-action:none;font:inherit}
+#field-greenhouse .cycle-part img{width:76px;height:64px;object-fit:contain;pointer-events:none}
+#field-greenhouse .cycle-part span{font-size:18px;font-weight:700;color:#2f5450}
+#field-greenhouse .cycle-part.is-picked,#field-greenhouse .cycle-part:focus-visible{outline:4px solid #e0a92e;outline-offset:3px}
+#field-greenhouse .cycle-part.is-dragging{position:relative;z-index:40;cursor:grabbing;pointer-events:none;box-shadow:0 10px 24px #0003}
+#field-greenhouse .cycle-drop{cursor:pointer}
+#field-greenhouse .cycle-drop rect{fill:#fffdf2;fill-opacity:.45;stroke:#c98f22;stroke-width:9;stroke-dasharray:30 18}
+#field-greenhouse .cycle-drop text{font-size:66px;font-weight:800;fill:#6b4c12;paint-order:stroke;stroke:#fffdf2;stroke-width:12px}
+#field-greenhouse .cycle-drop:focus-visible rect,#field-greenhouse .cycle-drop:hover rect{stroke:#366e68;fill-opacity:.7}
