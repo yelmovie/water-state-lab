@@ -4,7 +4,7 @@ import {initialInquiry,sanitizeInquiry,visibleDew,wipeDroplets,dewMass,addRecord
 import {collectorTrial,newDiagnosis,diagnosisResolved} from '../src/collector-model.js';
 import {targetParts} from '../src/domain.js';
 import {state,initialState,readState,KEY} from '../src/state.js';
-import {handleInquiry,inquiryNotebook} from '../src/inquiry.js';
+import {handleInquiry,inquiryNotebook,inquiryView} from '../src/inquiry.js';
 import {activityReady,pipeTrial,sortCards,nextSortCard} from '../src/activity-model.js';
 const ctx={render(){},go(){},pageDone(){}};
 globalThis.localStorage={setItem(){}};
@@ -85,4 +85,25 @@ test('the everyday scenes finish the stage, as the standard asks for examples ar
  Object.assign(state,initialState());
  Object.assign(state.activities.sort.placed,{ice:'solid',water:'liquid',vapor:'gas'});
  assert.equal(activityReady(2,state.activities),false,'lab examples alone are not enough');
+});
+
+test('8장: the explanation is built slot by slot, and a wrong card brings back my cup record',()=>{
+ Object.assign(state,initialState());state.route=8;
+ Object.assign(state.activities.dew,{wiped:['cold','room'],sealed:true,records:[{kind:'before'},{kind:'after'}]});
+ const e=state.activities.explain;
+ assert.match(inquiryView(8),/어디에서\?/);assert.doesNotMatch(inquiryView(8),/chain-record/);
+ handleInquiry('ix-chain-drops',ctx);assert.deepEqual(e.chain,[]);
+ assert.match(inquiryView(8),/chain-record/,'the wiped cup record comes back after a wrong card');
+ for(const k of ['air','cold'])handleInquiry('ix-chain-'+k,ctx);
+ assert.deepEqual(e.chain,['air','cold']);assert.doesNotMatch(inquiryView(8),/chain-record/);assert.doesNotMatch(inquiryView(8),/응결/);
+ handleInquiry('ix-chain-drops',ctx);
+ assert.deepEqual(e.chain,['air','cold','drops']);assert.equal(activityReady(8,state.activities),true);
+ assert.match(inquiryView(8),/응결/,'the summary opens once the slots are full');
+ handleInquiry('ix-chain-air',ctx);assert.deepEqual(e.chain,['air','cold','drops']);
+});
+test('8장: an old save that already saw the summary goes straight on',()=>{
+ Object.assign(state,initialState());state.route=8;
+ Object.assign(state.activities.dew,{wiped:['cold','room'],sealed:true,records:[{kind:'before'},{kind:'after'}]});
+ state.activities.explain.summarySeen=true;
+ assert.equal(activityReady(8,state.activities),true);assert.doesNotMatch(inquiryView(8),/어디에서\?|chain-record/);
 });

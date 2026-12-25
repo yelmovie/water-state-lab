@@ -53,12 +53,19 @@ function controls(n){const t=observationTime(n),review=t<currentTime(n);return `
 const phase=t=>t===0?'처음':t<70?'변화 관찰 중':'시간이 지난 뒤';
 function dewShown(){const d=a().dew;return d.rewiped?visibleDew(d.time,q().dewRemoved,true).concat(visibleDew(d.againTime,[],true).filter(p=>q().dewRegion.includes(p.id))):visibleDew(d.time,q().dewRemoved,true);}
 function dewCurrentHTML(){const d=a().dew,time=observationTime(7);if(!d.wiped.includes('cold'))return dewPicture(50,q().dewRemoved);if(!d.rewiped)return dewPicture(time,q().dewRemoved);const ids=visibleDew(d.time,q().dewRemoved,true).concat(visibleDew(time,[],true).filter(p=>q().dewRegion.includes(p.id))).map(p=>p.id);return dewPicture(120,Array.from({length:24},(_,i)=>i).filter(i=>!ids.includes(i)));}
+// 8장: the child builds the explanation from three cards before the summary appears. A wrong card brings back their cup record.
+let chainMiss=false;
+const chainOrder=['air','cold','drops'],chainLabels={air:'공기 중 수증기',cold:'차가운 표면',drops:'물방울'};
+function cupRecordPair(props){return `<div class="cup-summary-pair"><figure><img src="${props}cup-wet.webp" alt="겉면에 물방울이 맺힌 차가운 컵"><figcaption>차가운 컵 · 물방울이 맺힘</figcaption></figure><figure><img src="${props}cup-sealed.webp" alt="겉면이 마른 실온 컵"><figcaption>실온 컵 · 변화 없음</figcaption></figure></div>`;}
 function explanationActivity(){
  const observations=experimentActivities(8,state),e=observations.explain,i=q();
  if(!activityReady(7,observations))return shell(8,'<div class="stage-guard"><img src="/assets/v2/rescue-reward.webp" alt="" width="200" height="183"><h3>먼저 컵 실험을 마쳐 줘</h3><p>두 컵에 물방울이 어떻게 맺히는지 살펴보자.</p></div>',btn('컵 실험으로','act-go-7','primary'));
- if(!cupSummarySeen(e)){
-  const props='/assets/learning/experiment-props-20261107/';
-  return shell(8,`<article class="cup-summary"><div class="cup-summary-pair"><figure><img src="${props}cup-wet.webp" alt="겉면에 물방울이 맺힌 차가운 컵"><figcaption>차가운 컵 · 물방울이 맺힘</figcaption></figure><figure><img src="${props}cup-sealed.webp" alt="겉면이 마른 실온 컵"><figcaption>실온 컵 · 변화 없음</figcaption></figure></div><div class="cup-summary-copy"><h2>차가운 컵에만 물방울이 맺혔어</h2><p>입구를 막고 두 컵을 닦은 뒤, 차가운 컵에만 물방울이 생겼어.</p><p>공기 중의 보이지 않는 수증기가 차가운 겉면에 닿아 물방울로 바뀌었어. 이걸 <strong>응결</strong>이라고 해.</p>${btn('관찰 마치기','act-cup-finish','primary')}<details class="science-detail"><summary>추가 탐구</summary>${btn('음료병에서도 확인하기','act-cup-summary')}</details></div></article>`,'');
+ const props='/assets/learning/experiment-props-20261107/';
+ if(!e.summarySeen&&e.chain.join(',')!==chainOrder.join(',')){
+  return shell(8,`<div class="activity-stage-caption">내 설명 만들기 · 수증기는 눈에 보이지 않아</div><div class="evidence-pictures chain-board"><ol class="chain-slots" aria-label="내 설명">${['어디에서?','무엇을 만나?','어떤 모습으로?'].map((label,k)=>`<li class="${e.chain[k]?'is-filled':''}">${e.chain[k]?chainLabels[e.chain[k]]:label}</li>`).join('')}</ol></div>${chainMiss?`<figure class="chain-record"><figcaption>7장 내가 닦았던 컵 기록</figcaption>${cupRecordPair(props)}</figure>`:''}`,`<h3>물방울은 어떻게 생겼을까?</h3><p>카드를 끌어 왼쪽 칸부터 채워 봐. 눌러서 놓아도 돼.</p><div class="chain-cards" role="group" aria-label="설명 카드">${['drops','air','cold'].filter(k=>!e.chain.includes(k)).map(k=>btn(chainLabels[k],'ix-chain-'+k,'wide')).join('')}</div>`);
+ }
+ if(!e.summarySeen){
+  return shell(8,`<article class="cup-summary">${cupRecordPair(props)}<div class="cup-summary-copy"><h2>차가운 컵에만 물방울이 맺혔어</h2><p>입구를 막고 두 컵을 닦은 뒤, 차가운 컵에만 물방울이 생겼어.</p><p>공기 중의 보이지 않는 수증기가 차가운 겉면에 닿아 물방울로 바뀌었어. 이걸 <strong>응결</strong>이라고 해.</p>${btn('관찰 마치기','act-cup-finish','primary')}<details class="science-detail"><summary>추가 탐구</summary>${btn('음료병에서도 확인하기','act-cup-summary')}</details></div></article>`,'');
  }
  return shell(8,`<div class="activity-stage-caption">새 사건 · 음료병 밖에도 생길까?</div><div class="activity-dew-pair bottle-observation" id="inquiry-bottles">${['cold','room'].map((k,j)=>`<div><h3>${j?'B · 실온 음료병':'A · 차가운 음료병'}</h3><div class="activity-wipe-cup" id="bottle-${k}" aria-label="${j?'실온':'차가운'} 병 겉면 닦기">${dewPicture(e.bottleWiped?(j?0:observationTime(8)):50,[],!j||!e.bottleWiped,true)}</div><p data-bottle-label="${k}">${e.bottleWiped?'시간을 움직여 두 병을 비교해 봐':'예상한 뒤 수건으로 닦아 봐'}</p></div>`).join('')}</div>${e.bottleWiped?controls(8):''}`,`<h3>새 병에서도 확인하기</h3>${i.transferPrediction?chosen('transfer-predict',({cold:'차가운 병에 생길 거야',both:'두 병 모두 생길 거야',neither:'안 생길 거야'})[i.transferPrediction],!e.bottleWiped):options([['cold','차가운 병에 생길 거야'],['both','두 병 모두 생길 거야'],['neither','안 생길 거야']],'transfer-predict',i.transferPrediction)}${e.bottleWiped?'':`<details class="essential-controls" open><summary>버튼으로 닦기</summary>${b('수건으로 두 병 닦기','bottle-start',!i.transferPrediction)}</details>`}${status(e.transfer?'새 병에서도 관찰했어!':e.bottleWiped?'시계를 톡 눌러 두 병의 변화를 비교해 봐.':'예상한 뒤 수건을 끌어 두 병을 닦아 봐.')}${btn('냉각판 받고 공방으로','act-complete-4','gold',!activityReady(8,observations))}${science('공기 중의 보이지 않는 수증기가 차가운 표면에서 물방울로 바뀌는 것을 응결이라고 해.')}`);
 }
@@ -113,6 +120,7 @@ export function handleInquiry(action,ctx){if(!action.startsWith('ix-'))return fa
   pourAmount(i,k);
   if(!staged)settlePour(k);
  }
+ else if(c.startsWith('chain-')){const k=c.slice(6),e=experimentActivities(8,state).explain;if(!chainOrder.includes(k)||e.chain.includes(k)||e.summarySeen||!activityReady(7,experimentActivities(8,state)))return true;if(chainOrder[e.chain.length]===k){e.chain.push(k);chainMiss=false;void playCue(e.chain.length===3?'success':'drop');}else{chainMiss=true;toast('내가 닦았던 컵 기록을 다시 봐.');void playCue('error');}}
  else if(c.startsWith('pour-check-')){const v=c.slice(11);if(!['tall','same','wide'].includes(v)||s.observe.pours.length<2||pouringKey(i,s.observe))return true;i.pourCheck=v;if(v==='same'){toast('맞아! 둘 다 100mL야.');void playCue('success');}else void playCue('error');}
  else if(c.startsWith('sort-card-')){i.hiddenProof='';i.sortProof=c.slice(10);}
  else if(c.startsWith('sort-place-')){const k=i.sortProof||nextSortCard(s.sort).id;i.sortDraft[k]=c.slice(11);}

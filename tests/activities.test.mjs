@@ -118,7 +118,8 @@ test('complete interaction sequence requires observations, comparisons, and tran
  act('dew-wipe-cold');act('dew-wipe-room');act('dew-seal');act('dew-record');a.dew.time=80;act('dew-record');
  assert.equal(activityReady(7,a),true);act('dew-wipe-cold');a.dew.againTime=80;act('dew-again');act('next-7');
  act('bottle-wipe');assert.equal(a.explain.bottleWiped,false,'review the cup observations before applying them');
- act('cup-summary');assert.equal(a.explain.summarySeen,true);
+ act('cup-summary');assert.equal(a.explain.summarySeen,false,'the summary waits for my three-slot explanation');
+ a.explain.chain=['air','cold','drops'];act('cup-summary');assert.equal(a.explain.summarySeen,true);
  assert.deepEqual(getActivityProgress(8).steps.map(s=>s.done),[true,true]);
  act('complete-4');assert.ok(completed[4]);assert.equal(completed[4].transfer,'');act('bottle-wipe');a.explain.time=80;act('transfer-record');act('complete-4');
  assert.equal(completed[4].reobserved,true);assert.equal(completed[4].snapshots[1].cold.drops,16);

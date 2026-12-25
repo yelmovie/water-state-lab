@@ -92,8 +92,8 @@ export function handleActivity(action,ctx){if(handleInquiry(action,ctx))return t
  else if(cmd.startsWith('dew-wipe-')){s=a.dew;const k=cmd.slice(9);if(!['cold','room'].includes(k))return true;if(!s.wiped.includes(k))s.wiped.push(k);else if(k==='cold'&&s.records.length>=2){s.rewiped=true;s.againTime=0;s.again=false;}message=s.rewiped?'다시 깨끗이 닦았어. 시간을 보내 한 번 더 확인해 줘.':'겉면을 깨끗이 닦았어.';}
  else if(cmd==='dew-record'){s=a.dew;if(s.wiped.length!==2||!s.sealed)return true;if(!s.records.length){if(s.time!==0){announce('처음 시간 0으로 돌려 마른 모습을 기록해 줘.');return true;}s.records.push({kind:'before',cold:dewTrial(0),room:dewTrial(0,false),sealed:true});}else if(s.records.length===1&&s.time>=70)s.records.push({kind:'after',cold:dewTrial(s.time),room:dewTrial(s.time,false),sealed:true});}
  else if(cmd==='dew-again'){s=a.dew;if(!s.rewiped||s.againTime<70)return true;s.again=true;message='입구를 막고 다시 닦아도 물방울이 생겼어. 물은 어디에서 왔을까?';}
- else if(cmd==='cup-finish'){if(!activityReady(7,a))return true;a.explain.summarySeen=true;state.inquiry.explanation='air';save();ctx.action('act-complete-4');return true;}
- else if(cmd==='cup-summary'){if(!activityReady(7,a))return true;a.explain.summarySeen=true;state.inquiry.explanation='air';}
+ else if(cmd==='cup-finish'){if(!activityReady(7,a)||!cupSummarySeen(a.explain))return true;a.explain.summarySeen=true;state.inquiry.explanation='air';save();ctx.action('act-complete-4');return true;}
+ else if(cmd==='cup-summary'){if(!activityReady(7,a)||!cupSummarySeen(a.explain))return true;a.explain.summarySeen=true;state.inquiry.explanation='air';}
  else if(cmd==='bottle-wipe'){if(!cupSummarySeen(a.explain))return true;a.explain.bottleWiped=true;a.explain.time=0;a.explain.transfer=false;}
  else if(cmd==='transfer-record'){s=a.explain;if(!s.bottleWiped||s.time<70)return true;s.transfer=true;}
  else if(cmd.startsWith('complete-')){const m=Number(cmd.slice(9));if(!activityReady(m*2,a)){announce('위의 남은 관찰과 비교를 먼저 마쳐 줘.');return true;}let record;

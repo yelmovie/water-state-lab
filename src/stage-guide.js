@@ -96,7 +96,8 @@ export function experimentMove(n,state,final){
  if(n===8){
   const s=a.explain;
   if(!activityReady(7,a))return move('next','컵 실험에서 증거를 가져와 봐','두 컵의 겉면을 관찰한 뒤 이 설명을 만들 수 있어.',actions('act-go-7'));
-  if(!cupSummarySeen(s))return move('compare','컵에서 관찰한 것을 정리해 보자','두 컵에서 본 차이를 읽고 관찰을 마쳐 봐.',actions('act-cup-finish'));
+  if(!s.summarySeen&&s.chain.join(',')!=='air,cold,drops')return move('drag','물방울이 생긴 까닭을 이어 봐','카드를 끌어 왼쪽 칸부터 채워 봐. 눌러서 놓아도 돼.',board+',[data-action^="ix-chain-"]');
+  if(!s.summarySeen)return move('compare','내 설명을 읽고 관찰을 마쳐 봐','두 컵에서 본 차이와 내 설명이 맞는지 살펴봐.',actions('act-cup-finish'));
   if(!q.transferPrediction)return move('tap','어느 음료병에 물방울이 생길까?','차가운 병과 실온 병을 보고 네 예상을 골라 봐.','[data-action^="ix-transfer-predict-"]');
   if(!s.bottleWiped)return move('brush','두 음료병의 겉면을 닦아 봐','수건을 끌어 두 병의 겉면을 문질러 봐.',board);
   return s.time<70?move('tap','음료병에도 같은 일이 생길까?','시계를 눌러 두 병 바깥을 비교해 봐.',time(n)):move('tap','음료병 바깥을 끝까지 봐','시간 관찰이 끝나면 두 병의 모습이 기록돼.',time(n));
