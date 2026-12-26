@@ -77,7 +77,7 @@ function cycleMarkup(c){
 }
 export function cycleView(c){return `<section id="field-greenhouse" class="field-transform greenhouse" data-cycle-stage="${cycleStatus(c).stage}">${cycleMarkup(c)}</section>`;}
 export function bindCycle(host,get,commit,reduced,settings){
- const life=new AbortController();let frame=0,running=false,picked='',drag=null,dragged=false;
+ const life=new AbortController();let frame=0,running=false,picked='',drag=null,suppressClickUntil=0;
  const paint=()=>{picked='';host.setAttribute('data-cycle-stage',cycleStatus(get()).stage);host.innerHTML=cycleMarkup(get());const direction=document.getElementById('stage-direction');if(direction)direction.textContent=cycleTask(get());const count=document.querySelector('.stage-guide .step-count');if(count)count.textContent=['evaporate','condense'].filter(k=>get().marks.includes(k)).length+' / 2';if(!document.querySelector('dialog[open]'))host.querySelector('[data-cycle-action],[data-cycle-part],[data-action="field-finish"]')?.focus({preventScroll:true});};
  const pause=()=>{cancelAnimationFrame(frame);running=false;host.removeAttribute('aria-busy');};
  // After the second wait the drops run down into the receiver before the comparison opens.
@@ -113,7 +113,7 @@ export function bindCycle(host,get,commit,reduced,settings){
   if(drag?.id!==e.pointerId)return;
   const {part,moved}=drag;drag=null;
   if(!moved)return;
-  dragged=true;part.classList.remove('is-dragging');part.style.transform='';
+  suppressClickUntil=performance.now()+350;part.classList.remove('is-dragging');part.style.transform='';
   const zone=e.type==='pointerup'&&document.elementFromPoint?.(e.clientX,e.clientY)?.closest('[data-cycle-drop]');
   if(!zone)return;
   if(zone.dataset.cycleDrop===part.dataset.cyclePart)place(part.dataset.cyclePart);
@@ -122,7 +122,7 @@ export function bindCycle(host,get,commit,reduced,settings){
  for(const type of ['pointerup','pointercancel'])host.addEventListener(type,endDrag,{signal:life.signal});
  host.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)&&e.target.closest?.('[data-cycle-drop]')){e.preventDefault();e.target.closest('[data-cycle-drop]').dispatchEvent(new MouseEvent('click',{bubbles:true}));}},{signal:life.signal});
  host.addEventListener('click',e=>{
-  if(dragged){dragged=false;return;}
+  if(performance.now()<suppressClickUntil)return;
   if(e.target.closest('[data-cycle-pause]')){pause();paint();return;}
   if(partLock.locked&&!running){
    if(e.target.closest('[data-cycle-collector-art]')){partLock.press('look');paint();return;}
@@ -136,8 +136,10 @@ export function bindCycle(host,get,commit,reduced,settings){
   const b=e.target.closest('[data-cycle-action]');if(!b||b.disabled||running)return;
   const step=b.dataset.cycleAction;
   if(step!=='wait'||reduced()){commit(step,step==='wait'?100:undefined);void playCue(step==='compare'?'success':'drop');if(step==='wait'&&cycleStatus(get()).stage==='collected')pour();else paint();return;}
-  running=true;b.disabled=true;host.querySelector('[data-cycle-pause]').hidden=false;
-  const clock=createObservationClock(settings),first=['start','evaporating'].includes(cycleStatus(get()).stage),from=['start','fixed'].includes(cycleStatus(get()).stage)?0:cycleStatus(get()).time;
+  // The clock and the pause button are only drawn in the waiting stages, so enter one before starting.
+  if(['start','fixed'].includes(cycleStatus(get()).stage)){commit('wait',0);paint();}
+  running=true;host.querySelector('[data-cycle-action="wait"]').disabled=true;host.querySelector('[data-cycle-pause]').hidden=false;
+  const clock=createObservationClock(settings),first=cycleStatus(get()).stage==='evaporating',from=cycleStatus(get()).time;
   const tick=now=>{if(document.hidden||document.querySelector('dialog[open]')){pause();paint();return;}const time=Math.min(100,Math.floor(from+clock(now)/45));commit('wait',time);host.querySelector('[data-cycle-clock]').textContent=time+'%';host.querySelector('[data-cycle-progress]').value=time;const source=host.querySelector('[data-cycle-source]');if(first&&cycleStatus(get()).stage==='evaporating'){source.textContent='남은 물 '+Math.round((100-time*.05)*10)/10;const glass=host.querySelector('[data-cycle-source-art]');if(glass)glass.innerHTML=cycleGlass(100-time*.05,{source:true});}const drops=host.querySelector('[data-cycle-droplets]');if(drops&&(cycleMissing(get())==='cold'?cycleStatus(get()).stage==='condensing':first))drops.innerHTML=cycleDrops(time);if(time<100)frame=requestAnimationFrame(tick);else{pause();if(cycleStatus(get()).stage==='collected')pour();else paint();}};
   frame=requestAnimationFrame(tick);
  },{signal:life.signal});
