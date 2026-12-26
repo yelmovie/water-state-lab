@@ -95,7 +95,10 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
    this.g=this.add.graphics();this.dynamic=this.add.graphics().setDepth(4);this.labels=[];this.dragging=null;
    this.input.on('dragstart',(pointer,obj)=>{this.dragging=obj;obj.restoreDepth=obj.depth;obj.setDepth(20);this.home={x:obj.x,y:obj.y};stopClock();this.reactAt(obj.x,obj.y,'grab');this.buddyApproach(obj);});
    this.input.on('drag',(pointer,obj,x,y)=>{obj.x=clamp(x,35,W-35);obj.y=clamp(y,40,H-20);obj.onMove?.(pointer);});
-   this.input.on('dragend',(pointer,obj)=>{this.dragging=null;obj.setDepth(obj.restoreDepth??2);obj.onRelease?.(pointer);});
+   this.input.on('dragend',(pointer,obj)=>{this.dragging=null;obj.setDepth(obj.restoreDepth??2);
+    // The system took the finger (a palm, the notification shade): Phaser reports a drop, but the learner let nothing go. Back it goes.
+    if(pointer.wasCanceled){obj.setPosition(this.home.x,this.home.y);obj.onMove?.(pointer);return;}
+    obj.onRelease?.(pointer);});
    this.input.on('pointerup',p=>this.finishPointer?.(p));
    this.input.on('pointerupoutside',p=>this.finishPointer?.(p));
    this.game.events.on('blur',this.blur=()=>{this.dragging=null;this.finishPointer?.();save();});
@@ -299,7 +302,7 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
     const keys=['drops','air','cold'],labels={air:'공기 중 수증기',cold:'차가운 표면',drops:'물방울'};
     for(let i=0;i<3;i++){this.panel(30+i*235,205,190,105);this.text(125+i*235,260,s.chain[i]?labels[s.chain[i]]:['어디에서?','무엇을 만나?','어떤 모습으로?'][i],20);}
     keys.filter(k=>!s.chain.includes(k)).forEach((k,i)=>{const x=130+i*230;const obj=this.add.image(x,82,'chain-'+k).setDisplaySize(112,112).setInteractive({useHandCursor:true});
-     this.input.setDraggable(obj);this.text(x,150,labels[k],19);let tapStart;obj.on('pointerdown',p=>{tapStart={x:p.worldX,y:p.worldY};});obj.on('pointerup',p=>{if(tapStart&&Math.hypot(p.worldX-tapStart.x,p.worldY-tapStart.y)<12)this.action('ix-chain-'+k);tapStart=null;});obj.onRelease=()=>{const slot=clamp(Math.round((obj.x-125)/235),0,2);if(obj.y>200&&slot===s.chain.length)this.action('ix-chain-'+k);else{obj.setPosition(x,85);this.cue('왼쪽부터, 물이 어디에서 와서 어떻게 바뀌었는지 이어 봐.');}};});
+     this.input.setDraggable(obj);this.text(x,150,labels[k],19);let tapStart;obj.on('pointerdown',p=>{tapStart={x:p.worldX,y:p.worldY};});obj.on('pointerup',p=>{if(tapStart&&!p.wasCanceled&&Math.hypot(p.worldX-tapStart.x,p.worldY-tapStart.y)<12)this.action('ix-chain-'+k);tapStart=null;});obj.onRelease=()=>{const slot=clamp(Math.round((obj.x-125)/235),0,2);if(obj.y>200&&slot===s.chain.length)this.action('ix-chain-'+k);else{obj.setPosition(x,85);this.cue('왼쪽부터, 물이 어디에서 와서 어떻게 바뀌었는지 이어 봐.');}};});
     this.text(360,25,'설명 그림 · 수증기는 눈에 보이지 않아',16);return;
   }
   workshopScene(){
@@ -315,7 +318,7 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
     obj.setDepth(s.selected===key?8:2);
     obj.on('pointerdown',()=>{if(final)return;s.selected=key;Object.entries(this.parts).forEach(([k,part])=>part.setDepth(k===key?8:2));});
     // A tap (not a drag) answers "where did the water stop?" while that is asked, and tilts the ramp once that fix is open.
-    if(!final){let press=null;obj.on('pointerdown',q=>{press={x:q.worldX,y:q.worldY};});obj.on('pointerup',q=>{if(!press||Math.hypot(q.worldX-press.x,q.worldY-press.y)>12)return;press=null;const probe=workshopProbe(s),act=probe&&!probe.stop?'stop-'+key:key==='ramp'?'ramp-tilt':'';if(act)this.action(act);});}
+    if(!final){let press=null;obj.on('pointerdown',q=>{press={x:q.worldX,y:q.worldY};});obj.on('pointerup',q=>{if(!press||q.wasCanceled||Math.hypot(q.worldX-press.x,q.worldY-press.y)>12)return;press=null;const probe=workshopProbe(s),act=probe&&!probe.stop?'stop-'+key:key==='ramp'?'ramp-tilt':'';if(act)this.action(act);});}
     const label=this.text(...labelPosition(obj,key),['냉각판','경사판','깔때기','연결관','물통'][i],17).setDepth(9);
     if(key==='ramp'){obj.setDisplaySize(211,58);obj.setOrigin(.1,.5).setAngle(Math.atan(s.angle*2/180)*180/Math.PI);}
     obj.onMove=()=>{const next=partPosition(key,obj.x,(obj.y-offset)/scale);obj.x=next.x;obj.y=final?p.y*scale+offset:next.y*scale+offset;label.setPosition(...labelPosition(obj,key));};
@@ -340,7 +343,7 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
     let corePress=null;
     core.on('pointerdown',p=>{corePress={x:p.worldX,y:p.worldY};});
     core.on('pointerup',p=>{
-     if(!corePress||Math.hypot(p.worldX-corePress.x,p.worldY-corePress.y)>8)return;
+     if(!corePress||p.wasCanceled||Math.hypot(p.worldX-corePress.x,p.worldY-corePress.y)>8)return;
      if(f.tested)this.action('core-activate');
      else if(!f.connected){if(f.diagnosis.resolved)this.action('connect-core');else this.cue('고장 원인을 고르고, 고친 장치를 시험해 봐.');}
      else this.cue('코어를 아래로 끌어 입구를 낮추고, 밸브를 열어 봐.');

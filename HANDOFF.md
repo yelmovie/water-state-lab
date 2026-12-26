@@ -1,3 +1,10 @@
+# 태블릿 손 조작 둘째 묶음 · 2026-12-27
+
+- 손바닥을 댄 채 톡 누른 단추(안드로이드 크롬은 둘째 손가락에 click을 보내지 않음): `src/finger-taps.js`(11번과 같은 것)가 손을 뗄 때 click 하나를 넘긴다. 1초 넘게 댄 손, 16px 넘게 민 손은 누름이 아니다. 새 단추는 따로 할 일이 없다. 손바닥이 밀리면 브라우저가 화면 밀기로 알고 다음 누름을 버리므로 첫 화면·활동 화면 바깥 상자에 `touch-action:pinch-zoom`을 준다. 지도에서 손바닥이 섬을 밀고 있는 동안의 단추 누름은 다른 손가락 것이라 막지 않는다(`journey.js` `otherFinger`).
+- 끌던 손을 시스템이 끊으면(`touchCancel`) Phaser는 놓은 것과 똑같이 `dragend`를 보낸다. `phaser-scenes.js` `dragend`가 `pointer.wasCanceled`를 보고 물건을 제자리로 돌리고 `onRelease`를 부르지 않는다. 새 끌기는 `onRelease`에서만 답을 받으면 된다. 컵 닦기(`finishPointer`)와 Phaser가 안 열릴 때 쓰는 DOM 끌기도 같다.
+- 온실 부탁의 자동 관찰: 부품을 놓을 때까지 기다렸다가 맞는 부품이 놓이면 저절로 이어진다(`observation-play.js` `learnerPlaces`).
+- 시험: `tests/finger-cancel.test.mjs`, `tests/observation-play.test.mjs`.
+
 # 고도화(상호 분석 06.md) · 2026-12-25
 
 운영 배포: 이 채팅에서는 하지 않는다(사용자 지시: 자동 배포·운영 시트 변경 금지). 커밋은 `origin/main`까지 푸시하고 배포는 조율 채팅이 한다.

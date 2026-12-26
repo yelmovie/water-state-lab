@@ -1,5 +1,6 @@
 /* The experiment is the page. Instructions and time stay in a compact building header. */
-.experiment-shell.guided-shell{height:100dvh;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden}
+/* The stage never scrolls: a palm that slides must not start a page pan, which would swallow every later tap (2026-12-27). */
+.experiment-shell.guided-shell{height:100dvh;touch-action:pinch-zoom;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden}
 .guided-shell>.topbar{position:absolute;inset:10px 12px auto;width:auto;height:48px;min-height:0;padding:0;margin:0;z-index:20;pointer-events:none}
 .guided-shell>.topbar .icon-btn{width:48px;min-width:48px;height:48px;min-height:48px;padding:0}
 .guided-shell .experiment-main{position:relative;inset:auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;width:calc(100% - 24px);height:100%;max-width:none;min-height:0;margin:0 auto;padding:8px 0;overflow:visible}

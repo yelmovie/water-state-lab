@@ -1,4 +1,5 @@
 import {mountCertificateWax} from './certificate-wax.js';
+import {bindFingerTaps} from './finger-taps.js';
 import {remainingMapVillains} from './map-villains.js';
 import {revealRewardCard,ownedRewardCards,mapCardStatus} from './map-rewards.js';
 import {dropAdventureView,handleDropAdventure,mountDropAdventure,cleanupDropAdventure} from './drop-adventure.js';
@@ -344,6 +345,7 @@ export function render(){
  if(focusKey){const target=focusKey.id?document.getElementById(focusKey.id):[...app.querySelectorAll('[data-action]')].find(b=>b.dataset.action===focusKey.action);if(target&&!target.disabled){target.focus({preventScroll:true});if(target.closest('aside'))target.closest('aside').scrollTop=focusKey.scroll||0;}}
  if(route==='ending'&&!state.settings.reduced){const lines=['다섯 개의 연구 기록이 하나의 물길로.','예상과 달라도, 다시 관찰했어.','흘러내린 물방울을 모아 장치를 고쳤어.','네가 알아낸 과학으로 연구실이 다시 움직여.'];let i=0;endingTimer=setInterval(()=>{const el=document.querySelector('#ending-caption');if(el)el.textContent=lines[i];if(++i>=lines.length)clearInterval(endingTimer);},4000);}
 }
+bindFingerTaps(window);
 // A question is answered on purpose. Lifting a finger that was holding or dragging something else must not answer one that
 // appeared under it, and neither must a run of rapid taps: a pointer press answers only when it began on that answer, after a pause.
 // Keyboard and assistive presses carry no pointer press.

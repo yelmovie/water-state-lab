@@ -42,7 +42,7 @@ export function createIceScene(scene){
   for(const {x,y} of [home,seat])marks.strokeRect(x-size*.46,y-size*.46,size*.92,size*.92);
  }else{
   scene.touchGrip(ice,256,340);
-  ice.onMove=()=>shadow.setVisible(false);
+  ice.onMove=()=>shadow.setVisible(ice.x===home.x&&ice.y===home.y);
  }
  ice.onRelease=()=>{
   if(iceDropTarget(ice)==='wide'){iceRelease={x:ice.x,y:ice.y};scene.action('act-drop-ice-dish');return;}
@@ -79,7 +79,7 @@ export function createClothScene(scene){
  const pour=()=>scene.action('act-wet-cloth');
  scene.zone(landing.x,153,422,252,pour);
  jug.setInteractive({useHandCursor:true});scene.input.setDraggable(jug);
- jug.on('pointerup',pointer=>{if(pointer.getDistance()<6)pour();});
+ jug.on('pointerup',pointer=>{if(!pointer.wasCanceled&&pointer.getDistance()<6)pour();});
  jug.onMove=()=>returning?.stop();
  jug.onRelease=()=>{
   if(Math.abs(jug.x-landing.x)<205&&Math.abs(jug.y-153)<125){pour();return;}
@@ -226,7 +226,9 @@ export function createDewScene(scene,wipe){
   if(kind){finger=p.id;stopClock();ids=[];touch(p);}
  });
  scene.input.on('pointermove',p=>{if(p.isDown&&!wiping&&p.id===finger)touch(p);});
- scene.finishPointer=p=>{if(p&&p.id!==finger)return;finger=null;if(kind&&!wiping){const k=kind,removed=ids;kind=null;ids=[];parkCloth();queueMicrotask(()=>wipe(k,removed));}};
+ scene.finishPointer=p=>{if(p&&p.id!==finger)return;finger=null;
+  if(!p||p.wasCanceled){if(kind&&!wiping){kind=null;ids=[];parkCloth();}return;} // the system took the finger or the window lost focus: nothing was wiped
+  if(kind&&!wiping){const k=kind,removed=ids;kind=null;ids=[];parkCloth();queueMicrotask(()=>wipe(k,removed));}};
  scene.tick=()=>{
   const time=observationTime(7),revision=[time,kind,ids.join(','),d.wiped.join(','),d.rewiped,q.dewRemoved.join(','),(q.dewRoomRemoved??[]).join(',')].join('|');
   if(revision===previous)return;previous=revision;

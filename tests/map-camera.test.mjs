@@ -38,7 +38,7 @@ function camera(t,width,height,top=100,bottom=height-160){
  Object.assign(state,initialState());state.settings.reduced=true;mountMapCamera();
  t.after(()=>{if(overview.attributes.get('aria-pressed')==='true')overview.fire('click');if(hand.attributes.get('aria-pressed')==='true')hand.fire('click');cleanupMapCamera();for(const [key,value] of previous){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}});
  const bounds=()=>{const [x,y]=world.style.transform.match(/-?[\d.]+(?=px)/g).map(Number);return {x,y,w:parseFloat(world.style.width),h:parseFloat(world.style.height)};};
- const drag=(dx,dy)=>{view.fire('pointerdown',{button:0,isPrimary:true,pointerId:1,clientX:width/2,clientY:height/2,target:new Element()});globalEvents.get('pointermove')({pointerId:1,clientX:width/2+dx,clientY:height/2+dy});globalEvents.get('pointerup')({pointerId:1});};
+ const drag=(dx,dy,held)=>{view.fire('pointerdown',{button:0,isPrimary:true,pointerId:1,clientX:width/2,clientY:height/2,target:new Element()});globalEvents.get('pointermove')({pointerId:1,clientX:width/2+dx,clientY:height/2+dy});held?.();globalEvents.get('pointerup')({pointerId:1});};
  return {view,world,hand,overview,arrow,bounds,drag,move:()=>documentEvents.get('keydown')({key:'ArrowRight',code:'ArrowRight',target:arrow,preventDefault(){}}),resize:(w,h)=>{view.clientWidth=w;view.clientHeight=h;bottom=h-160;resized();}};
 }
 
@@ -67,6 +67,14 @@ test('hand mode suppresses place taps while a normal tap and keyboard activation
  c.hand.fire('click');assert.equal(c.hand.attributes.get('aria-pressed'),'true');c.view.fire('click',event);assert.equal(prevented,1);
  c.view.fire('click',{...event,detail:0});assert.equal(prevented,1);
  c.hand.fire('click');c.drag(-40,-40);c.view.fire('click',event);assert.equal(prevented,2,'released drag never opens a place');
+});
+
+test('a palm that slides the map does not swallow the other finger on a place; the hand button still does',t=>{
+ const c=camera(t,1024,768);let prevented=0;const event={detail:1,target:{closest:s=>s.includes('button')?{}:null},preventDefault(){prevented++;},stopPropagation(){}};
+ c.drag(-60,0,()=>c.view.fire('click',event));assert.equal(prevented,0,'the palm is still down');
+ c.view.fire('click',event);assert.equal(prevented,1,'after it lifts, its own release opens nothing');
+ c.hand.fire('click');if(c.hand.attributes.get('aria-pressed')!=='true')c.hand.fire('click');
+ c.drag(-60,0,()=>c.view.fire('click',event));assert.equal(prevented,2);
 });
 
 test('map mode controls stay icon-only with accessible labels and 48px targets',()=>{

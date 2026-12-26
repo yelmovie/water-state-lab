@@ -57,6 +57,20 @@ test('teacher-enabled playback pauses for a question and resumes after its answe
  }finally{stopObservation();globalThis.document=original;}
 });
 
+test('the greenhouse playback waits for the missing part and goes on by itself once it is in place',async()=>{
+ const original=globalThis.document,main={dataset:{}},clicks=[];
+ const s=initialState();s.settings.autoObservation=true;s.settings.observationPace=2;s.route=10;s.fieldwork.active=10;
+ const c=s.fieldwork.chapters[10]={marks:[],moves:{}},control={hasAttribute:()=>false,click(){clicks.push(c.moves.cycleStage);}};
+ globalThis.document={hidden:false,getElementById:()=>null,querySelector:q=>q==='.experiment-main'?main:q.includes('[data-cycle-action]')&&c.moves.cycleStage!=='stalled'?control:null,dispatchEvent(){},addEventListener(){}};
+ c.moves.cycleMissing='cold';c.moves.cycleTime='100';c.moves.cycleStage='stalled';
+ try{
+  bindObservation(s,()=>{});await new Promise(r=>setTimeout(r,700));
+  assert.equal(observationPlaying(),false);assert.deepEqual(clicks,[],'the learner finds the part');
+  c.moves.cycleStage='fixed';await new Promise(r=>setTimeout(r,1000));
+  assert.deepEqual(clicks,['fixed']);assert.equal(observationPlaying(),true);
+ }finally{stopObservation();globalThis.document=original;}
+});
+
 test('teacher-disabled playback never starts automatically or advances a stage',async()=>{
  const original=globalThis.document;
  globalThis.document={hidden:false,getElementById:()=>null,querySelector:()=>null,dispatchEvent(){},addEventListener(){}};

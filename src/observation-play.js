@@ -4,6 +4,7 @@ import {cupSummarySeen,activityReady,pipeTrial,sortCards} from './activity-model
 import {assistStep,observationDwell} from './stage-assist.js';
 import {workshopProbe,faultFix} from './workshop-controls.js';
 import {measureStatus} from './freeze-measure.js';
+import {cycleStatus} from './greenhouse-cycle.js';
 import {currentNight,nightFills} from './cold-night-model.js';
 import {coreTransfer} from './core-transfer.js';
 import {toast} from './ui.js';
@@ -84,6 +85,8 @@ export function replayStep(n, state) {
 }
 // Activity 9 waits while the learner says where the water stopped and why, then plays the fix.
 const learnerAnswers=(n,state)=>n===9&&state.fieldwork.active!==n&&!!workshopProbe(state.lab.workshop)&&!workshopProbe(state.lab.workshop).why;
+// The greenhouse waits while the learner finds the missing part, then goes on by itself once it is in place.
+const learnerPlaces=(n,state)=>n===10&&state.fieldwork.active===n&&cycleStatus(state.fieldwork.chapters[n]).stage==='stalled';
 let playingStage=null,playingField=false,timer,revision=0,visited=[],scope=null,pauseScope=null,pausedBy=null,preference=null;
 export const observationPlaying = () => playingStage !== null;
 export function stopObservation(message='',reason='manual') {
@@ -160,6 +163,10 @@ export function bindObservation(state, perform, final=null,onPreferenceChange=()
   if(document.hidden)return stopObservation();
   if(document.querySelector('dialog[open]')){if(pausedBy==='question')return schedule(500,false);return stopObservation();}
   if(playingStage!==null&&(observationClockBusy()||document.querySelector('[aria-busy="true"], [data-measure-pause]:not([hidden]), [data-cycle-pause]:not([hidden])'))){awaitedMotion=true;return schedule(150,false);}
+  if((playingStage!==null||pausedBy==='question')&&learnerPlaces(state.route,state)){
+   if(playingStage!==null){stopObservation('','question');binding=revision;paint();}
+   awaitedMotion=true;return schedule(250,false);
+  }
   if(awaitedMotion){awaitedMotion=false;return schedule(state.fieldwork.active===4?600:500);}
   const q=question();if(q&&(playingStage!==null||pausedBy==='question'))return waitForAnswer(q);
   if(playingStage===null){if(pausedBy!=='question')return;begin();paint();notifyQuestion(null);if(revision!==binding)return;}

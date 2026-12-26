@@ -251,7 +251,9 @@ export function mountMapCamera(onVillainCleared){
  const letGo=e=>{if(grab?.id!==e.pointerId)return;grab=null;view.classList.remove('grabbing');if(dragged)view.dataset.dragEnd=String(performance.now());delete view.dataset.drag;};
  addEventListener('pointerup',letGo,{signal});addEventListener('pointercancel',letGo,{signal});
  // A drag, or any tap while the hand is on, never opens a place.
- view.addEventListener('click',e=>{if(e.detail===0||e.target.closest('.map-nearby')||(!dragged&&!mapView.hand))return;dragged=false;e.preventDefault();e.stopPropagation();},{signal,capture:true});
+ // While a sliding palm still holds the map, a click on a button is the other finger's tap (2026-12-27).
+ const otherFinger=e=>grab&&(mapView.dragHand||!mapView.hand)&&e.target.closest('button');
+ view.addEventListener('click',e=>{if(e.detail===0||e.target.closest('.map-nearby')||otherFinger(e)||(!dragged&&!mapView.hand))return;dragged=false;e.preventDefault();e.stopPropagation();},{signal,capture:true});
  bindDirectionPad(root,'[data-map-move]',b=>b.dataset.mapMove,{signal,blocked:()=>!!blocked()||document.hidden,
   press:d=>{const v=MAP_VECTORS[d];release('pad');press('pad',[v.x,v.y]);},release:()=>release('pad'),
   tap:d=>{cancelTravel();resumeFollow();const v=MAP_VECTORS[d];step(v.x,v.y,8);paintPose();}

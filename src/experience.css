@@ -499,7 +499,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .three-open{margin-top:var(--space-sm,8px)}
 
 /* Title screen: island art fills the frame, copy sits on the open sky at left, Bangul stands on the terrace at right. */
-.start-screen{position:relative;height:100dvh;overflow:hidden;background:#bfe3ee}
+.start-screen{position:relative;height:100dvh;overflow:hidden;touch-action:pinch-zoom;background:#bfe3ee}
 .start-main{position:relative;height:100%;isolation:isolate;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--hud-inset) + var(--hud-size) + 8px) 0 clamp(24px,5dvh,64px) clamp(24px,6vw,128px)}
 .start-bg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
 .start-main::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#f5fbfce6 0,#eef8fbbf 30%,#eef8fb40 52%,transparent 64%)}
