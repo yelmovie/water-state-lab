@@ -4,7 +4,7 @@ import {funnelSeat,rampTilt,workshopProbe,faultPart,gapMisses,liveRun} from '../
 import {workshopView,handleWorkshop,finalView} from '../src/workshop.js';
 import {state,initialState} from '../src/state.js';
 import {targetParts,testCollector,defaultParts,currentTrialValid} from '../src/domain.js';
-import {workshopProgress} from '../src/journey.js';
+import {workshopProgress,mapEntryScreen} from '../src/journey.js';
 import {newDiagnosis} from '../src/collector-model.js';
 
 const toastBox={textContent:'',classList:{add(){},remove(){}}};
@@ -161,4 +161,16 @@ test('choosing the cause after a successful repair unlocks the visible core conn
 test('the required water-path test stays outside the optional details',()=>{
  fresh();const html=workshopView(),test=html.indexOf('data-action="test-workshop"');
  assert.ok(test>0);assert.ok(test<html.indexOf('<details>'));
+});
+
+test('the map takes a child back to the unfinished final stage, not to stage 9 again',()=>{
+ fresh();Object.assign(state,{completed:[1,2,3,4],pages:[1,2,3,4,5,6,7,8],restored:false});
+ assert.equal(mapEntryScreen(5),9,'stage 9 not finished yet');
+ state.completed.push(5);state.pages.push(9);
+ assert.equal(mapEntryScreen(5),10,'stage 9 done, the final stage still open');
+ state.restored=true;
+ assert.equal(mapEntryScreen(5),9,'after the finale the island starts from stage 9');
+ Object.assign(state,{completed:[1,2,3],pages:[1,2,3,4,5,6,7],restored:false});
+ assert.equal(mapEntryScreen(4),8,'areas 1-4 keep their half-done stage');
+ assert.equal(mapEntryScreen(3),5,'and start a finished area from its first stage');
 });

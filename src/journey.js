@@ -28,8 +28,9 @@ export const trails=[
 ];
 export function travelRoute(from,to){const points=[];if(from<to){for(let i=from;i<to;i++)points.push(...trails[i]);}else{for(let i=from-1;i>=to;i--)points.push(...[...trails[i]].reverse());}return points;}
 export function mapEntryScreen(area){
- const first=area*2-1;
- return !state.completed.includes(area)&&state.pages.includes(first)&&canEnter(first+1,state)?first+1:first;
+ // Area 5 is marked complete when stage 9 ends, but its second stage (10) is only done at the finale.
+ const first=area*2-1,done=area===5?state.restored:state.completed.includes(area);
+ return !done&&state.pages.includes(first)&&canEnter(first+1,state)?first+1:first;
 }
 export function nextMission(){return missions.find(m=>!state.completed.includes(m.id))||missions[4];}
 export function legacyJourneyView(home=false){
