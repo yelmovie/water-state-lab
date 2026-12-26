@@ -118,9 +118,11 @@ function fail(code){
 function currentSource(){try{const storage=globalThis.localStorage,raw=storage.getItem(KEY);readStatus='ok';return {storage,raw};}catch{fail('unavailable');return null;}}
 function unchanged(current){if(!current)return false;if(current.raw!==lastSource)return fail('conflict');return true;}
 let previewStudent=null;
+/** True when the preview really switched on or off. */
 export function setPreviewMode(enabled){
- if(enabled&&!previewStudent){previewStudent=structuredClone(Object.fromEntries(Object.entries(state).filter(([k])=>k!=='settings')));}
- if(!enabled&&previewStudent){Object.assign(state,previewStudent);previewStudent=null;}
+ if(enabled&&!previewStudent){previewStudent=structuredClone(Object.fromEntries(Object.entries(state).filter(([k])=>k!=='settings')));return true;}
+ if(!enabled&&previewStudent){Object.assign(state,previewStudent);previewStudent=null;return true;}
+ return false;
 }
 export function save(){
  if(protectedCode)return fail(protectedCode);

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialState} from '../src/state.js';
-import {answerGate} from '../src/answer-lock.js';
+import {answerGate,clearAnswerLocks} from '../src/answer-lock.js';
+import {bindCycle,cycleAction,cycleView} from '../src/greenhouse-cycle.js';
 import {guidedQuestion,guidedRoutineAction,handleGuidedAction} from '../src/guided-flow.js';
 import {sortCards} from '../src/activity-model.js';
 import {pipeChoices} from '../src/freeze-talk.js';
@@ -70,4 +71,21 @@ test('a child who answers right the first time never meets a lock',()=>{
  const s=roadAt('again');assert.equal(answerGate('guide-change-condense-condense',s),'pass');
  const t=initialState();t.route=1;t.activities.observe.pours=['tall','wide'];assert.equal(answerGate('ix-pour-check-same',t),'pass');
  const u=initialState();u.route=3;assert.equal(answerGate('act-talk-pipe-burst',u),'pass');
+});
+
+// 「기록 지우기」 (or switching the teacher preview) must not hand one child's lock to the next child.
+test('after the records are wiped, the same activity and the greenhouse open unlocked',t=>{
+ const sorting=()=>{const s=initialState();s.route=2;s.inquiry.sortProof='water';return s;};
+ const stalled=()=>{const c=chapterState(10);c.moves.cycleMissing='receiver';cycleAction(c,{step:'wait',time:100});return c;};
+ assert.equal(answerGate('ix-sort-answer-solid',sorting()),'lock');
+ const old=globalThis.document;t.after(()=>{globalThis.document=old;});
+ globalThis.document={addEventListener(){},getElementById:()=>null,querySelector:()=>null};
+ const c=stalled(),on={},host={addEventListener:(type,f)=>{on[type]=f;},setAttribute(){},removeAttribute(){},querySelector:()=>null,querySelectorAll:()=>[],innerHTML:''};
+ bindCycle(host,()=>c,(step,time)=>cycleAction(c,{step,time}),()=>false,{});
+ const press=(selector,dataset)=>on.click({target:{closest:s=>s===selector?{dataset}:null}});
+ press('[data-cycle-part]',{cyclePart:'cold'});press('[data-cycle-drop]',{cycleDrop:'cold'});
+ assert.match(cycleView(stalled()),/answer-locked/,'the wrong part locked the greenhouse');
+ clearAnswerLocks();
+ assert.equal(answerGate('ix-sort-answer-liquid',sorting()),'pass');
+ assert.doesNotMatch(cycleView(stalled()),/answer-locked/);
 });

@@ -12,7 +12,7 @@ import {playStoryFilm} from './story-film.js';
 import {residentReward,openResidentList,talkToResident,stageEndTalk,residentForStage} from './island-residents.js';
 import {bindObservation,observationPlaying,stopObservation} from './observation-play.js';
 import {guidedQuestion,handleGuidedAction} from './guided-flow.js';
-import {answerGate,lockHint,markAnswerLocks} from './answer-lock.js';
+import {answerGate,lockHint,markAnswerLocks,clearAnswerLocks} from './answer-lock.js';
 import {assistStep} from './stage-assist.js';
 import {inquiryNotebook,wipe,observationClockBusy} from './inquiry.js';
 import {canvasTarget,loadSceneEngine} from './scene-loader.js';
@@ -180,7 +180,7 @@ function teacherStages(){
  if(!state.settings.adminUnlock)return;
  modal('시연할 장',`<div class="teacher-stage-list"><p>실험이나 현장 의뢰를 바로 열 수 있어요.</p><ol>${experimentTitles.slice(1).map((title,i)=>`<li><strong>${i+1}장 · ${esc(title)}</strong><div>${btn('실험','teacher-experiment-'+(i+1),'secondary')}${fieldMissions[i+1]?btn('현장 의뢰','teacher-field-'+(i+1),'secondary'):''}</div></li>`).join('')}</ol>${btn('연구섬 지도','teacher-map','quiet')}${btn('복구 결과 보기','teacher-ending','quiet')}</div>`);
 }
-function settings(){openSettings({state,save:()=>{setPreviewMode(state.settings.adminUnlock);return persist();},render:()=>{resetFinalPreview();if(typeof state.route==='number'&&!canEnter(state.route,state))state.route='map';if(state.route==='ending'&&!state.restored&&!state.settings.adminUnlock)state.route='map';render();},go,reset,showStory,certificate,notebook,discoveries,offline:()=>offline,onSoundChange:()=>{setSoundSettings(state.settings);const b=document.querySelector('[data-action="sound"]');if(b){const on=anySound();b.innerHTML=soundButton();b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',`소리 ${on?'끄기':'켜기'}`);b.title=b.getAttribute('aria-label');}},onReset:(audio,token)=>{if(!reset(token))return false;Object.assign(state.settings,audio);resetFinalPreview();setSoundSettings(state.settings);go('home');return true;}});}
+function settings(){openSettings({state,save:()=>{if(setPreviewMode(state.settings.adminUnlock))clearAnswerLocks();return persist();},render:()=>{resetFinalPreview();if(typeof state.route==='number'&&!canEnter(state.route,state))state.route='map';if(state.route==='ending'&&!state.restored&&!state.settings.adminUnlock)state.route='map';render();},go,reset,showStory,certificate,notebook,discoveries,offline:()=>offline,onSoundChange:()=>{setSoundSettings(state.settings);const b=document.querySelector('[data-action="sound"]');if(b){const on=anySound();b.innerHTML=soundButton();b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',`소리 ${on?'끄기':'켜기'}`);b.title=b.getAttribute('aria-label');}},onReset:(audio,token)=>{if(!reset(token))return false;Object.assign(state.settings,audio);resetFinalPreview();clearAnswerLocks();setSoundSettings(state.settings);go('home');return true;}});}
 // The header speaker is the whole switch: off silences music, effects and voices; on brings all three back.
 function changeSound(enabled){Object.assign(state.settings,{sound:enabled,bgm:enabled,sfx:enabled,voice:enabled});setSoundSettings(state.settings);persist();const b=document.querySelector('[data-action="sound"]');if(b){b.innerHTML=soundButton();b.setAttribute('aria-pressed',String(enabled));b.setAttribute('aria-label',`소리 ${enabled?'끄기':'켜기'}`);b.title=b.getAttribute('aria-label');}if(enabled)playClick();}
 function certificate(){const dialog=modal('물방울 연구원 인증서',certificateView({reduced:state.settings.reduced})+`<div class="cert-actions">${btn('인증서 인쇄 / PDF 저장','print-certificate','primary')}${btn('PNG 저장','certificate-png','primary')}${btn('닫기','certificate-close')}</div>`);dialog.classList.add('certificate-dialog');mountCertificateWax(dialog.querySelector('.cert-paper'),{label:'물길 탐험\n연구원 인증',reduced:state.settings.reduced,onImpact:()=>playCue('thud')});}
@@ -361,7 +361,7 @@ document.addEventListener('click',e=>{const from=pressedAction;pressedAction=und
  if(a==='classroom-making'){modal('교실에서 장치 만들기','<p>선생님과 차가운 용기·받침·모으는 컵으로 내 설계를 만들어 봐. 물이 모이는 곳과 새는 곳을 관찰하고 한 부분씩 고쳐 보자.</p><p>화면에서는 가상 설계를 시험했어. 실제 제작과 관찰 결과는 따로 남겨 줘.</p>');return;}
  if(a==='request-reset'){resetToken=captureResetToken();if(!resetToken){toast(getStorageStatus().message);return;}modal('연구 기록을 처음부터 만들까?',`<p>이 브라우저에 저장된 실험과 설계 기록이 지워져.</p><div class="settings-confirm-actions">${btn('취소','cancel-reset','secondary')}${btn('기록 지우기','reset','danger')}</div>`);document.querySelector('#dialog [data-action="cancel-reset"]')?.focus({preventScroll:true});return;}
  if(a==='cancel-reset'){resetToken=null;document.querySelector('#dialog').close();return;}
- if(a==='reset'){if(!reset(resetToken)){toast(getStorageStatus().message);return;}resetFinalPreview();setSoundSettings(state.settings);document.querySelector('#dialog').close();go('home');return;}
+ if(a==='reset'){if(!reset(resetToken)){toast(getStorageStatus().message);return;}resetFinalPreview();clearAnswerLocks();setSoundSettings(state.settings);document.querySelector('#dialog').close();go('home');return;}
  if(a==='resident-close'){document.querySelector('#dialog')?.close();return;}
  if(a==='resident-list'&&state.route==='map')return openResidentList();
  if(a.startsWith('resident-')){

@@ -6,6 +6,7 @@ import {pipeChoices} from './freeze-talk.js';
 import {workshopProbe,faultPart} from './workshop-controls.js';
 import {pouringKey} from './scene-model.js';
 import {transformAsk} from './fieldwork-model.js';
+import {clearPartLock} from './greenhouse-cycle.js';
 
 const chainOrder=['air','cold','drops'];
 const cupRecords=['ix-cup-record-wet','ix-cup-record-sealed'];
@@ -55,6 +56,8 @@ export function answerGate(action,state,final=null){
  const lock=lockOf(r);
  return r.pick.test(action)?lock.press('pick',{missed:r.wrong(action,state,final)}):lock.press('look',{key:action});
 }
+/** A lock belongs to the child who missed: 「기록 지우기」 and switching the teacher preview start with none, the greenhouse part box included. */
+export function clearAnswerLocks(){locks.clear();clearPartLock();}
 export const lockHint=(action,state)=>ruleFor(action,state)?.hint||'';
 
 /** Paints the lock on whatever the screen shows now: closed choices, the record to look at again, and one line saying so. */

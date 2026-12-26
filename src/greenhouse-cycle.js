@@ -4,7 +4,9 @@ import {playCue} from './sound.js';
 import {createChoiceLock} from './choice-lock.js';
 // Putting in the part that was already there closes the part box until the child looks at the plate front or the receiver again.
 // Kept in memory only, like answer-lock.js.
-const partLock=createChoiceLock({pick:['place'],look:['look']});
+const newPartLock=()=>createChoiceLock({pick:['place'],look:['look']});
+let partLock=newPartLock();
+export const clearPartLock=()=>{partLock=newPartLock();};
 const lockNote='🔍 판 앞면이나 받이를 눌러 다시 살펴봐.';
 
 // 12-25: the greenhouse starts stopped with one part missing. The learner lets time pass, sees why no water
