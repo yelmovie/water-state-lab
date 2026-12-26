@@ -621,6 +621,8 @@
 #field-greenhouse .cycle-controls>p:empty{display:none}
 #field-greenhouse .workspace-controls .cycle-controls>.btn{font-size:clamp(20px,1.7vw,28px);min-height:52px}
 #field-greenhouse[aria-busy="true"] .cycle-collector-panel{border-color:#6c9d96}
+/* The plate's look-again ring sits inside the art: its panel gap is 4px, so an outside ring would touch the heading and the caption. */
+#field-greenhouse .cycle-collector-art.look-again{outline-offset:-4px}
 #field-greenhouse .btn:focus-visible{outline:3px solid #366e68;outline-offset:3px}
 @media(max-width:900px){
  #field-greenhouse .cycle-scene{grid-template-columns:minmax(0,1fr) 4px minmax(0,1fr);gap:6px}
