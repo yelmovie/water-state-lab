@@ -84,7 +84,7 @@ export function bindMeasure(host,get,{save,render,reduced,settings}){
   host.querySelector('[data-measure-action="wait"]').disabled=false;
   host.querySelector('[data-measure-pause]').hidden=true;
  },{signal:life.signal});
- let drag=null,picked=false,dragged=false;
+ let drag=null,picked=false,suppressClickUntil=0;
  const drop=to=>{const message=moveSpecimen(get(),to);if(message){void playCue('drop');save();render();return true;}void playCue('error');toast('지금 할 일을 다시 보고 옮겨 봐.');return false;};
  const stationAt=(x,y)=>[...host.querySelectorAll('[data-measure-drop]')].find(el=>{const r=el.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;});
  host.addEventListener('pointerdown',e=>{
@@ -101,14 +101,15 @@ export function bindMeasure(host,get,{save,render,reduced,settings}){
   if(drag?.id!==e.pointerId)return;
   const {item,moved}=drag;drag=null;host.classList.remove('is-moving-specimen');
   if(!moved)return;
-  dragged=true;item.style.transform='';picked=false;
+  suppressClickUntil=performance.now()+350;item.style.transform='';picked=false;
   const to=e.type==='pointerup'&&stationAt(e.clientX,e.clientY)?.dataset.measureDrop;
   if(to&&to!==specimenPlace(get()))drop(to);
  };
  for(const type of ['pointerup','pointercancel'])host.addEventListener(type,endDrag,{signal:life.signal});
  host.addEventListener('click',e=>{
   // Press-and-place: tap the container, then tap where it goes.
-  if(dragged){dragged=false;return;}
+  // A drag that ends in a re-render gets no click of its own, so only clicks right after it are ignored (as freeze-tray.js).
+  if(performance.now()<suppressClickUntil)return;
   const item=e.target.closest('[data-measure-drag]');
   if(item){picked=!picked;item.classList.toggle('is-picked',picked);item.setAttribute('aria-pressed',String(picked));return;}
   const station=picked&&e.target.closest('[data-measure-drop]');

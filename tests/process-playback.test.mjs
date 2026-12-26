@@ -121,6 +121,18 @@ test('the first clock press after dragging a part works, but the click of the dr
  h.advance(400);h.click();assert.equal(cycleStatus(c).stage,'condensing');assert.equal(h.frames.size,1);
 });
 
+// A child's short drag of the container that lands nowhere gets no click; the next button tap must still count.
+test('activity 3: the first tap after a short container drag works',t=>{
+ const h=playbackHarness(t,'measure'),f=initialActivities().freeze;let renders=0;
+ Object.assign(h.host,{querySelectorAll:()=>[],classList:{add(){},remove(){}}});
+ const cleanup=bindMeasure(h.host,()=>f,{save(){},render(){renders++;},reduced:()=>true,settings:{}});h.onCleanup(cleanup);
+ const item={dataset:{},classList:{add(){},remove(){}},style:{},setPointerCapture(){},closest(selector){return selector==='[data-measure-drag]'?this:null;}};
+ const pointer=(type,x)=>h.host.dispatchEvent({type,target:item,button:0,pointerId:1,clientX:x,clientY:0,preventDefault(){}});
+ pointer('pointerdown',100);pointer('pointermove',55);pointer('pointerup',55);
+ h.advance(400);h.click();
+ assert.equal(renders,1,'the measure button answered the first tap');
+});
+
 test('leaving during greenhouse wiping cancels preparation',t=>{
  const h=playbackHarness(t,'cycle'),c=chapterState(10);
  h.mount(cycleView(c));const cleanup=bindCycle(h.host,()=>c,(step,time)=>cycleAction(c,{step,time}),()=>false,{});

@@ -14,7 +14,7 @@
 .measure-scale span{font-size:16px;font-weight:700}.measure-scale b{font-size:25px;font-variant-numeric:tabular-nums}
 .measure-records{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .measure-records figure{margin:0;background:#fffef5;border:2px solid #cfddc5;border-radius:12px;padding:10px 6px;text-align:center;display:grid;gap:4px;font-size:16px}
-.measure-records figcaption{font-weight:700;color:#44686d}.measure-records b{font-size:20px}
+.measure-records figcaption{font-weight:700;color:#44686d;font-size:16px} /* names stay readable when the dock packs the figures at 13px */.measure-records b{font-size:20px}
 .measure-life{min-height:250px;display:grid;place-items:center}.measure-life img{max-width:90%;max-height:300px;object-fit:contain}
 .measure-life.measure-pop-compare{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .measure-life figure{display:grid;justify-items:center;gap:8px;margin:0;min-width:0}

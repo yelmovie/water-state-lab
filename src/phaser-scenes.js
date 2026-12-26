@@ -289,9 +289,9 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
    const s=a().explain;
    if(cupSummarySeen(s)){
     this.text(205,22,'차가운 음료병');this.text(510,22,'실온 음료병');this.learningSprite('drink-bottle',205,166,185,278);this.learningSprite('drink-bottle',510,166,185,278);
-    const rubbed={cold:0,room:0};let last=null,starting=false;
-    this.input.on('pointerdown',()=>{last=null;});this.finishPointer=()=>{last=null;};
-    this.input.on('pointermove',p=>{if(!p.isDown||p.worldY<50||p.worldY>280||s.bottleWiped||starting){last=null;return;}if(!q().transferPrediction){this.cue('어느 병에 물방울이 생길지 예상부터 해 보자.');return;}const key=Math.abs(p.worldX-205)<95?'cold':Math.abs(p.worldX-510)<95?'room':null;if(key&&last?.key===key)rubbed[key]+=Math.hypot(p.worldX-last.x,p.worldY-last.y);last={key,x:p.worldX,y:p.worldY};if(rubbed.cold>85&&rubbed.room>85){starting=true;this.action('ix-bottle-start');}else if(rubbed[key]>85)this.cue('이 병은 닦았어. 다른 병도 문질러 줘.');});
+    const rubbed={cold:0,room:0};const last={};let starting=false; // per finger: a palm resting on the board never joins the rub stroke
+    this.input.on('pointerdown',p=>{delete last[p.id];});this.finishPointer=p=>{for(const id of p?[p.id]:Object.keys(last))delete last[id];}; // no pointer: the window lost focus
+    this.input.on('pointermove',p=>{if(!p.isDown||p.worldY<50||p.worldY>280||s.bottleWiped||starting){delete last[p.id];return;}if(!q().transferPrediction){this.cue('어느 병에 물방울이 생길지 예상부터 해 보자.');return;}const key=Math.abs(p.worldX-205)<95?'cold':Math.abs(p.worldX-510)<95?'room':null;const prev=last[p.id];if(key&&prev?.key===key)rubbed[key]+=Math.hypot(p.worldX-prev.x,p.worldY-prev.y);last[p.id]={key,x:p.worldX,y:p.worldY};if(rubbed.cold>85&&rubbed.room>85){starting=true;this.action('ix-bottle-start');}else if(rubbed[key]>85)this.cue('이 병은 닦았어. 다른 병도 문질러 줘.');});
     const wetBottle=this.learningSprite('drink-bottle-wet',205,166,185,278).setAlpha(0).setDepth(7);
     this.tick=()=>wetBottle.setAlpha(s.bottleWiped?Math.min(1,observationTime(8)/100):0);
     this.text(360,310,s.transfer?'차가운 병 바깥에만 물방울이 생겼어':s.bottleWiped?'시계를 톡 눌러 두 병을 비교해 봐':'예상한 뒤 두 병의 겉면을 문질러 봐',20);return;
@@ -424,7 +424,9 @@ export function mountPhaser({anchor,hidden,mode},ctx,regions=[],{ready,failed}){
  const start=()=>{
   if(!valid()){clearTimeout(loadLimit);return;}
   try{
-   game=new P.Game({type:P.CANVAS,parent:host,width:mode==='map'?2000:2880,height:mode==='map'?1126:1320,transparent:true,resolution:1,scale:{mode:P.Scale.FIT,autoCenter:P.Scale.CENTER_BOTH},input:{activePointers:1},loader:{imageLoadType:'HTMLImageElement'},audio:{noAudio:true},banner:false,fps:{target:30,forceSetTimeOut:true},scene:makeScene(P,mode,ctx,host,hidden,regions,()=>{clearTimeout(loadLimit);ready();},failedScene)});
+   // Activities track 3 fingers so a palm resting on the board does not take the only pointer. The island map keeps one:
+   // its tap-to-walk reads every pointerup, and the map's own pinch and pan run in the DOM.
+   game=new P.Game({type:P.CANVAS,parent:host,width:mode==='map'?2000:2880,height:mode==='map'?1126:1320,transparent:true,resolution:1,scale:{mode:P.Scale.FIT,autoCenter:P.Scale.CENTER_BOTH},input:{activePointers:mode==='map'?1:3},loader:{imageLoadType:'HTMLImageElement'},audio:{noAudio:true},banner:false,fps:{target:30,forceSetTimeOut:true},scene:makeScene(P,mode,ctx,host,hidden,regions,()=>{clearTimeout(loadLimit);ready();},failedScene)});
   }catch{failedScene();}
  };
  // Canvas text is rasterised once; give the local font a short head start.

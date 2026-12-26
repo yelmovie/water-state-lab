@@ -241,7 +241,7 @@ export function mountMapCamera(onVillainCleared){
  view.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary||blocked()||mapView.overview||e.target.closest('.map-nearby'))return;grab={id:e.pointerId,x:e.clientX,y:e.clientY,ox,oy};dragged=false;},{signal});
  addEventListener('pointermove',e=>{
   if(grab?.id!==e.pointerId)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y;
-  if(!dragged&&Math.hypot(dx,dy)<8)return;
+  if(!dragged&&Math.hypot(dx,dy)<16)return; // a child's tap slips up to ~14px
   if(!dragged){cancelTravel();stopWalking();mapView.hand=true;dragged=true;view.dataset.drag='1';view.classList.add('grabbing');}
   if(!mapView.overview)free={x:grab.ox+dx,y:grab.oy+dy};draw();
  },{signal});
@@ -271,7 +271,11 @@ export function mountMapCamera(onVillainCleared){
   removeVillains.attackNearest();
   updateAttackButton();
  };
- attackButton?.addEventListener('click',attack,{signal});
+ // Attack on press: with one finger holding an arrow a second finger makes no click. The click after a one-finger tap
+ // is then skipped; a keyboard press (detail 0) still attacks.
+ let attackPressed=false;
+ attackButton?.addEventListener('pointerdown',e=>{if(e.button>0)return;attackPressed=true;attack();},{signal});
+ attackButton?.addEventListener('click',e=>{if(e.detail>0&&attackPressed){attackPressed=false;return;}attack();},{signal});
  world.addEventListener('click',e=>{if(e.target.closest('.island-resident'))cancelTravel();},{signal});
  root.querySelector('[data-map-mode="hand"]')?.addEventListener('click',()=>{cancelTravel();stopWalking();if(mapView.overview)toggleOverview(false);if(mapView.hand){resumeFollow();draw(false,true);}else{mapView.hand=true;free={x:ox,y:oy};draw();}},{signal});
  root.querySelector('[data-map-mode="overview"]')?.addEventListener('click',()=>{cancelTravel();stopWalking();toggleOverview(!mapView.overview);},{signal});

@@ -217,14 +217,16 @@ export function createDewScene(scene,wipe){
  document.addEventListener('observation-stop',cancelWipe);
  const removeWipe=()=>{host.removeEventListener('cup-wipe',autoWipe);document.removeEventListener('observation-stop',cancelWipe);};
  scene.events.once('shutdown',removeWipe);scene.events.once('destroy',removeWipe);
+ // One finger owns the cloth: a palm resting on the board, or a second finger, neither moves nor ends the wipe.
+ let finger=null;
  scene.input.on('pointerdown',p=>{
-  if(wiping||p.worldY<55||p.worldY>280)return;
+  if(wiping||scene.input.manager.pointers.some(q=>q.id===finger&&q.isDown)||p.worldY<55||p.worldY>280)return; // a cancelled touch frees the cloth too
   kind=Math.abs(p.worldX-205)<90?'cold':Math.abs(p.worldX-510)<90?'room':null;
   if(d.wiped.includes(kind)&&(kind==='room'||d.records.length<2)){kind=null;return;}
-  if(kind){stopClock();ids=[];touch(p);}
+  if(kind){finger=p.id;stopClock();ids=[];touch(p);}
  });
- scene.input.on('pointermove',p=>{if(p.isDown&&!wiping)touch(p);});
- scene.finishPointer=()=>{if(kind&&!wiping){const k=kind,removed=ids;kind=null;ids=[];parkCloth();queueMicrotask(()=>wipe(k,removed));}};
+ scene.input.on('pointermove',p=>{if(p.isDown&&!wiping&&p.id===finger)touch(p);});
+ scene.finishPointer=p=>{if(p&&p.id!==finger)return;finger=null;if(kind&&!wiping){const k=kind,removed=ids;kind=null;ids=[];parkCloth();queueMicrotask(()=>wipe(k,removed));}};
  scene.tick=()=>{
   const time=observationTime(7),revision=[time,kind,ids.join(','),d.wiped.join(','),d.rewiped,q.dewRemoved.join(','),(q.dewRoomRemoved??[]).join(',')].join('|');
   if(revision===previous)return;previous=revision;
