@@ -70,7 +70,7 @@ export function travelIsland(i,arrive,guided=false){if(!mapCamera)return false;m
 export function mountMapCamera(onVillainCleared){
  cleanupMapCamera();
  const view=document.querySelector('.map-viewport'),world=view?.querySelector('.journey-world');if(!world)return;
- const mapView={overview:false,hand:false};
+ const mapView={overview:false,hand:false,dragHand:false}; // dragHand: the hand came from a finger or palm sliding, not the hand button
  const root=view.closest('.journey-main'),controller=new AbortController(),{signal}=controller;
  const stages=missions.map((mission,index)=>({
   name:islandNames[index],x:villainStops[index][0]/MAP_W*100,y:villainStops[index][1]/MAP_H*100,
@@ -106,6 +106,7 @@ export function mountMapCamera(onVillainCleared){
  function resumeFollow(){
   if(mapView.overview)toggleOverview(false);
   if(mapView.hand){mapView.hand=false;free=null;}
+  mapView.dragHand=false;
   focus=position;if(reduceMotion())draw(false,true);else keepCamera();
  }
  function toggleOverview(on){
@@ -235,7 +236,7 @@ export function mountMapCamera(onVillainCleared){
   if(!frame){lastTime=performance.now();frame=requestAnimationFrame(advance);}
  }
  bindMapZoom(view,{signal,enabled:()=>!blocked()&&!document.hidden&&!mapView.overview,
-  onStart:()=>{grab=null;dragged=false;view.classList.remove('grabbing');delete view.dataset.drag;cancelTravel();stopWalking();mapView.hand=true;free={x:ox,y:oy};},
+  onStart:()=>{grab=null;dragged=false;view.classList.remove('grabbing');delete view.dataset.drag;cancelTravel();stopWalking();mapView.hand=true;mapView.dragHand=false;free={x:ox,y:oy};},
   onZoom:(start,end,ratio)=>{const point={x:(start.x-ox)/scale,y:(start.y-oy)/scale};
    zoom=clamp(zoom*ratio,.78,1.7);free={x:end.x-point.x*cover(),y:end.y-point.y*cover()};draw();}
  });
@@ -243,7 +244,7 @@ export function mountMapCamera(onVillainCleared){
  addEventListener('pointermove',e=>{
   if(grab?.id!==e.pointerId)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y;
   if(!dragged&&Math.hypot(dx,dy)<16)return; // a child's tap slips up to ~14px
-  if(!dragged){cancelTravel();stopWalking();mapView.hand=true;dragged=true;view.dataset.drag='1';view.classList.add('grabbing');}
+  if(!dragged){cancelTravel();stopWalking();if(!mapView.hand)mapView.dragHand=true;mapView.hand=true;dragged=true;view.dataset.drag='1';view.classList.add('grabbing');}
   if(!mapView.overview)free={x:grab.ox+dx,y:grab.oy+dy};draw();
  },{signal});
  // The island canvas reads drag/dragEnd so a released drag is not taken as a tap on a place.
@@ -258,7 +259,7 @@ export function mountMapCamera(onVillainCleared){
  const updateAttackButton=()=>{
   if(!attackButton)return;
   const focused=document.activeElement===attackButton;
-  attackButton.hidden=!(syncAttackDock()&&!blocked()&&!departing&&!document.hidden&&!mapView.overview&&!mapView.hand&&removeVillains.canAttack());
+  attackButton.hidden=!(syncAttackDock()&&!blocked()&&!departing&&!document.hidden&&!mapView.overview&&(!mapView.hand||mapView.dragHand)&&removeVillains.canAttack());
   if(attackButton.hidden&&focused&&!blocked())view.focus({preventScroll:true});
  };
  if(attackButton){
@@ -269,6 +270,8 @@ export function mountMapCamera(onVillainCleared){
  const attack=()=>{
   updateAttackButton();
   if(attackButton.hidden)return;
+  // A slide (often a resting palm) turned the hand on: attacking ends that drag and brings the camera back to Bangul.
+  if(mapView.hand&&mapView.dragHand){grab=null;view.classList.remove('grabbing');delete view.dataset.drag;resumeFollow();}
   removeVillains.attackNearest();
   updateAttackButton();
  };
@@ -278,7 +281,7 @@ export function mountMapCamera(onVillainCleared){
  attackButton?.addEventListener('pointerdown',e=>{if(e.button>0)return;attackPressed=true;attack();},{signal});
  attackButton?.addEventListener('click',e=>{if(e.detail>0&&attackPressed){attackPressed=false;return;}attack();},{signal});
  world.addEventListener('click',e=>{if(e.target.closest('.island-resident'))cancelTravel();},{signal});
- root.querySelector('[data-map-mode="hand"]')?.addEventListener('click',()=>{cancelTravel();stopWalking();if(mapView.overview)toggleOverview(false);if(mapView.hand){resumeFollow();draw(false,true);}else{mapView.hand=true;free={x:ox,y:oy};draw();}},{signal});
+ root.querySelector('[data-map-mode="hand"]')?.addEventListener('click',()=>{cancelTravel();stopWalking();if(mapView.overview)toggleOverview(false);if(mapView.hand){resumeFollow();draw(false,true);}else{mapView.hand=true;mapView.dragHand=false;free={x:ox,y:oy};draw();}},{signal});
  root.querySelector('[data-map-mode="overview"]')?.addEventListener('click',()=>{cancelTravel();stopWalking();toggleOverview(!mapView.overview);},{signal});
  document.addEventListener('keydown',e=>{
   if(blocked()||e.target.closest?.('input,textarea,select,[contenteditable="true"]')||e.altKey||e.ctrlKey||e.metaKey)return;
