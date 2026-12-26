@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialState} from '../src/state.js';
-import {answerGate,clearAnswerLocks} from '../src/answer-lock.js';
+import {answerGate,clearAnswerLocks,markAnswerLocks} from '../src/answer-lock.js';
 import {bindCycle,cycleAction,cycleView} from '../src/greenhouse-cycle.js';
 import {guidedQuestion,guidedRoutineAction,handleGuidedAction} from '../src/guided-flow.js';
 import {sortCards} from '../src/activity-model.js';
@@ -88,4 +88,15 @@ test('after the records are wiped, the same activity and the greenhouse open unl
  clearAnswerLocks();
  assert.equal(answerGate('ix-sort-answer-liquid',sorting()),'pass');
  assert.doesNotMatch(cycleView(stalled()),/answer-locked/);
+});
+
+// The app repaints the answer locks after every render; the greenhouse draws its own part lock and that must survive.
+test('repainting the answer locks leaves the greenhouse part lock on screen',()=>{
+ const el=(classes,dataset={})=>{const c=new Set(classes);return {dataset,removed:false,attrs:{},classList:{add:(...n)=>n.forEach(x=>c.add(x)),remove:(...n)=>n.forEach(x=>c.delete(x)),contains:x=>c.has(x)},has:x=>c.has(x),setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},remove(){this.removed=true;}};};
+ const part=el(['cycle-part','answer-locked'],{cyclePart:'cold'}),plate=el(['cycle-collector-art','look-again'],{cycleCollectorArt:''}),note=el(['answer-lock-note']);
+ const nodes=[part,plate,note];
+ const root={querySelectorAll:sel=>{const m=sel.match(/^\.([\w-]+)$/),a=sel.match(/^\[data-([\w-]+)\]$/),key=a&&a[1].replace(/-(\w)/g,(_,x)=>x.toUpperCase());return nodes.filter(e=>!e.removed&&(m?e.has(m[1]):key in e.dataset));}};
+ const s=initialState();s.route=10;s.fieldwork.active=10;
+ markAnswerLocks(root,s);
+ assert.ok(part.has('answer-locked')&&plate.has('look-again')&&!note.removed);
 });

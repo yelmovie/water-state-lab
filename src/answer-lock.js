@@ -63,17 +63,16 @@ export const lockHint=(action,state)=>ruleFor(action,state)?.hint||'';
 /** Paints the lock on whatever the screen shows now: closed choices, the record to look at again, and one line saying so. */
 export function markAnswerLocks(root,state){
  if(!root)return;
- root.querySelectorAll('.answer-locked').forEach(e=>{e.classList.remove('answer-locked');e.removeAttribute('aria-disabled');});
- root.querySelectorAll('.look-again').forEach(e=>e.classList.remove('look-again'));
- root.querySelectorAll('.answer-lock-note').forEach(e=>e.remove());
+ // Clears only its own marks (data-lock-mark): the greenhouse draws its part lock in its own markup, and that must survive a repaint.
+ root.querySelectorAll('[data-lock-mark]').forEach(e=>{if(e.classList.contains('answer-lock-note')){e.remove();return;}e.classList.remove('answer-locked','look-again');e.removeAttribute('aria-disabled');delete e.dataset.lockMark;});
  for(const r of rules){
   const lock=locks.get(r.id);if(!lock?.locked||!here(r,state))continue;
   const all=[...root.querySelectorAll('[data-action]')],picks=all.filter(e=>r.pick.test(e.dataset.action)),todo=lock.todo();
   const looks=all.filter(e=>r.look.test(e.dataset.action)&&(!todo.length||todo.includes(e.dataset.action)));
-  picks.forEach(e=>{e.classList.add('answer-locked');e.setAttribute('aria-disabled','true');});
-  looks.forEach(e=>e.classList.add('look-again'));
+  picks.forEach(e=>{e.classList.add('answer-locked');e.setAttribute('aria-disabled','true');e.dataset.lockMark='';});
+  looks.forEach(e=>{e.classList.add('look-again');e.dataset.lockMark='';});
   const pick=picks.find(e=>e.closest('.guided-question-panel'))||picks[0],anchor=pick?.parentElement||looks[0]?.parentElement;if(!anchor)continue;
-  const note=document.createElement('div');note.className='answer-lock-note';note.setAttribute('role','status');note.textContent='🔍 '+r.hint;
+  const note=document.createElement('div');note.className='answer-lock-note';note.dataset.lockMark='';note.setAttribute('role','status');note.textContent='🔍 '+r.hint;
   const see=r.see?.(state);if(see){const b=document.createElement('button');b.type='button';b.className='answer-lock-look';b.dataset.action=see[0];b.textContent=see[1];note.append(' ',b);}
   if(pick)anchor.after(note);else anchor.before(note);
  }
