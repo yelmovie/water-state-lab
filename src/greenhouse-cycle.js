@@ -70,17 +70,19 @@ function cycleMarkup(c){
  const cold=missing!=='cold'||fixed,receiver=missing!=='receiver'||fixed,collected=['collected','compared'].includes(stage),waiting=['evaporating','condensing'].includes(stage);
  const source=stage==='start'?100:stage==='evaporating'?100-time*.05:95;
  const steps=['시간 보내기','빠진 것 찾기','다시 시간 보내기','비교'],at=['start','evaporating'].includes(stage)?0:stage==='stalled'?1:['fixed','condensing'].includes(stage)?2:stage==='collected'?3:4;
+ // The highlighted time step is also a start button. Other steps never skip a task.
+ const stepLabel=(label,i)=>i===at&&task?.[1]==='wait'?`<button type="button" data-cycle-start>${label}</button>`:label;
  const wet=!cold||collected?0:stage==='evaporating'?time:stage==='condensing'&&missing==='cold'?time:stage==='start'||stage==='fixed'&&missing==='cold'?0:100;
  const plate=cyclePlate(cold,receiver,collected,wet,{spill:stage==='stalled'&&!receiver,zones:stage==='stalled'});
  const label=stage==='start'?'멈춘 온실 · 판 앞면은 말라 있어':stage==='stalled'?(missing==='cold'?'판 앞면이 말라 있어':'물방울이 바닥으로 떨어졌어'):collected?'받이에 모인 물 3':wet?'판 앞면에 물방울':'판 앞면을 지켜봐';
  const locked=stage==='stalled'&&partLock.locked;
  const tray=stage==='stalled'?`${locked?`<p class="answer-lock-note" role="status">${lockNote}</p>`:''}<div class="cycle-parts" role="group" aria-label="부품 상자 · 끌거나 눌러서 놓기">${Object.entries(parts).map(([key,[name,art]])=>`<button type="button" class="cycle-part${locked?' answer-locked':''}" data-cycle-part="${key}" aria-pressed="false"${locked?' aria-disabled="true"':''}><img src="${art}" alt="" draggable="false"><span>${name}</span></button>`).join('')}</div>`:'';
- return `<div class="transform-top"><ol class="transform-progress" aria-label="온실 순환 과정">${steps.map((label,i)=>`<li class="${i<at?'is-done':''}" ${i===at?'aria-current="step"':''}><span>${i+1}</span>${label}</li>`).join('')}</ol><button class="field-help-btn" data-action="field-help">느티의 부탁 다시 보기</button></div><div class="cycle-heading"><h2>${esc(cycleTask(c))}</h2><p>같은 온실 모형 안에서 물이 어디로 가는지 따라가 봐.</p></div><div class="cycle-scene"><article class="cycle-source-panel"><h3>처음 물</h3><div class="cycle-source-art" data-cycle-source-art>${cycleGlass(source,{source:true})}</div><b data-cycle-source>남은 물 ${Math.round(source*10)/10}</b><p>실온 · 가열하지 않음</p></article><div class="cycle-air"><b>증발</b><svg viewBox="0 0 80 24" aria-hidden="true"><path d="M4 12H72M60 3L72 12 60 21" fill="none" stroke="currentColor" stroke-width="3"/></svg><p>공기 중 눈에 보이지 않는 <strong>수증기</strong></p><svg viewBox="0 0 80 24" aria-hidden="true"><path d="M4 12H72M60 3L72 12 60 21" fill="none" stroke="currentColor" stroke-width="3"/></svg><b>응결</b></div><article class="cycle-collector-panel"><h3>판 앞면</h3><div class="cycle-collector-art${locked?' look-again':''}" data-cycle-collector-art data-tap>${plate}</div><b>${label}</b></article></div><div class="cycle-controls"><p role="status">${esc(c.message||'')}</p>${tray}${task?.[1]?`<button type="button" class="btn primary" data-cycle-action="${task[1]}">${task[2]}</button>`:stage==='compared'?btn('개념 영상 보고 도장 받기','field-finish','primary'):''}${waiting?`<label class="process-clock">과정 <b data-cycle-clock>${time}%</b><progress data-cycle-progress value="${time}" max="100" aria-label="과정 진행"></progress></label><button type="button" class="btn quiet" data-cycle-pause hidden>직접 해보기</button>`:''}</div><div class="transform-footer">${btn('앞 실험 다시 보기','field-back','quiet')}<details><summary>모형 안내</summary><p>시간과 양은 비교를 위한 가상 값이야. 수증기가 충분하고 판이 충분히 차가운 조건이야. 닫힌 모형에서 처음 물 100 중 95는 그릇에, 3은 받이에, 나머지 2는 공기 중에 남는 예를 보여 줘. 실제 응결량은 습도·표면 온도·시간에 따라 달라져. 물방울은 저절로 위로 흐르지 않아.</p></details></div>`;
+ return `<div class="transform-top"><ol class="transform-progress" aria-label="온실 순환 과정">${steps.map((label,i)=>`<li class="${i<at?'is-done':''}" ${i===at?'aria-current="step"':''}><span>${i+1}</span>${stepLabel(label,i)}</li>`).join('')}</ol><button class="field-help-btn" data-action="field-help">느티의 부탁 다시 보기</button></div><div class="cycle-heading"><h2>${esc(cycleTask(c))}</h2><p>같은 온실 모형 안에서 물이 어디로 가는지 따라가 봐.</p></div><div class="cycle-scene"><article class="cycle-source-panel"><h3>처음 물</h3><div class="cycle-source-art" data-cycle-source-art>${cycleGlass(source,{source:true})}</div><b data-cycle-source>남은 물 ${Math.round(source*10)/10}</b><p>실온 · 가열하지 않음</p></article><div class="cycle-air"><b>증발</b><svg viewBox="0 0 80 24" aria-hidden="true"><path d="M4 12H72M60 3L72 12 60 21" fill="none" stroke="currentColor" stroke-width="3"/></svg><p>공기 중 눈에 보이지 않는 <strong>수증기</strong></p><svg viewBox="0 0 80 24" aria-hidden="true"><path d="M4 12H72M60 3L72 12 60 21" fill="none" stroke="currentColor" stroke-width="3"/></svg><b>응결</b></div><article class="cycle-collector-panel"><h3>판 앞면</h3><div class="cycle-collector-art${locked?' look-again':''}" data-cycle-collector-art data-tap>${plate}</div><b>${label}</b></article></div><div class="cycle-controls"><p role="status">${esc(c.message||'')}</p>${tray}${task?.[1]?`<button type="button" class="btn primary" data-cycle-action="${task[1]}">${task[2]}</button>`:stage==='compared'?btn('개념 영상 보고 도장 받기','field-finish','primary'):''}${waiting?`<label class="process-clock">과정 <b data-cycle-clock>${time}%</b><progress data-cycle-progress value="${time}" max="100" aria-label="과정 진행"></progress></label><button type="button" class="btn quiet" data-cycle-pause hidden>직접 해보기</button>`:''}</div><div class="transform-footer">${btn('앞 실험 다시 보기','field-back','quiet')}<details><summary>모형 안내</summary><p>시간과 양은 비교를 위한 가상 값이야. 수증기가 충분하고 판이 충분히 차가운 조건이야. 닫힌 모형에서 처음 물 100 중 95는 그릇에, 3은 받이에, 나머지 2는 공기 중에 남는 예를 보여 줘. 실제 응결량은 습도·표면 온도·시간에 따라 달라져. 물방울은 저절로 위로 흐르지 않아.</p></details></div>`;
 }
 export function cycleView(c){return `<section id="field-greenhouse" class="field-transform greenhouse" data-cycle-stage="${cycleStatus(c).stage}">${cycleMarkup(c)}</section>`;}
 export function bindCycle(host,get,commit,reduced,settings){
  const life=new AbortController();let frame=0,running=false,picked='',drag=null,suppressClickUntil=0;
- const paint=()=>{picked='';host.setAttribute('data-cycle-stage',cycleStatus(get()).stage);host.innerHTML=cycleMarkup(get());const direction=document.getElementById('stage-direction');if(direction)direction.textContent=cycleTask(get());const count=document.querySelector('.stage-guide .step-count');if(count)count.textContent=['evaporate','condense'].filter(k=>get().marks.includes(k)).length+' / 2';if(!document.querySelector('dialog[open]'))host.querySelector('[data-cycle-action],[data-cycle-part],[data-action="field-finish"]')?.focus({preventScroll:true});};
+ const paint=()=>{picked='';host.setAttribute('data-cycle-stage',cycleStatus(get()).stage);host.innerHTML=cycleMarkup(get());const direction=document.getElementById('stage-direction');if(direction)direction.textContent=cycleTask(get());const count=document.querySelector('.stage-guide .step-count');if(count)count.textContent=['evaporate','condense'].filter(k=>get().marks.includes(k)).length+' / 2';if(!document.querySelector('dialog[open]'))host.querySelector('[data-cycle-start],[data-cycle-action],[data-cycle-part],[data-action="field-finish"]')?.focus({preventScroll:true});};
  const pause=()=>{cancelAnimationFrame(frame);running=false;host.removeAttribute('aria-busy');};
  // After the second wait the drops run down into the receiver before the comparison opens.
  const pour=()=>{
@@ -102,6 +104,8 @@ export function bindCycle(host,get,commit,reduced,settings){
   paint();
  },{signal:life.signal});
  host.addEventListener('pointerdown',e=>{
+  // Ignore a stray click from drag release, never the learner's next press.
+  if(e.button===0)suppressClickUntil=0;
   const part=e.button===0&&!running&&!partLock.locked&&e.target.closest?.('[data-cycle-part]');if(!part)return;
   drag={id:e.pointerId,part,x:e.clientX,y:e.clientY,moved:false};part.setPointerCapture?.(e.pointerId);
  },{signal:life.signal});
@@ -122,7 +126,12 @@ export function bindCycle(host,get,commit,reduced,settings){
   else{void playCue('error');const status=host.querySelector('.cycle-controls [role="status"]');if(status)status.textContent='그 자리에 맞는 부품인지 다시 봐.';}
  };
  for(const type of ['pointerup','pointercancel'])host.addEventListener(type,endDrag,{signal:life.signal});
- host.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)&&e.target.closest?.('[data-cycle-drop]')){e.preventDefault();e.target.closest('[data-cycle-drop]').dispatchEvent(new MouseEvent('click',{bubbles:true}));}},{signal:life.signal});
+ host.addEventListener('keydown',e=>{
+  if(!['Enter',' '].includes(e.key))return;
+  suppressClickUntil=0;
+  const zone=e.target.closest?.('[data-cycle-drop]');
+  if(zone){e.preventDefault();zone.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
+ },{signal:life.signal});
  host.addEventListener('click',e=>{
   if(performance.now()<suppressClickUntil)return;
   if(e.target.closest('[data-cycle-pause]')){pause();paint();return;}
@@ -135,12 +144,14 @@ export function bindCycle(host,get,commit,reduced,settings){
   if(part&&!running){picked=picked===part.dataset.cyclePart?'':part.dataset.cyclePart;host.querySelectorAll('[data-cycle-part]').forEach(p=>{const on=p.dataset.cyclePart===picked;p.classList.toggle('is-picked',on);p.setAttribute('aria-pressed',String(on));});return;}
   const zone=e.target.closest('[data-cycle-drop]');
   if(zone&&picked&&!running){if(zone.dataset.cycleDrop===picked)place(picked);else{void playCue('error');const status=host.querySelector('.cycle-controls [role="status"]');if(status)status.textContent='그 자리에 맞는 부품인지 다시 봐.';}return;}
-  const b=e.target.closest('[data-cycle-action]');if(!b||b.disabled||running)return;
+  const b=e.target.closest('[data-cycle-start]')?host.querySelector('[data-cycle-action="wait"]'):e.target.closest('[data-cycle-action]');
+  if(!b||b.disabled||running)return;
   const step=b.dataset.cycleAction;
   if(step!=='wait'||reduced()){commit(step,step==='wait'?100:undefined);void playCue(step==='compare'?'success':'drop');if(step==='wait'&&cycleStatus(get()).stage==='collected')pour();else paint();return;}
   // The clock and the pause button are only drawn in the waiting stages, so enter one before starting.
   if(['start','fixed'].includes(cycleStatus(get()).stage)){commit('wait',0);paint();}
   running=true;host.querySelector('[data-cycle-action="wait"]').disabled=true;host.querySelector('[data-cycle-pause]').hidden=false;
+  const startButton=host.querySelector('[data-cycle-start]');if(startButton)startButton.disabled=true;
   const clock=createObservationClock(settings),first=cycleStatus(get()).stage==='evaporating',from=cycleStatus(get()).time;
   const tick=now=>{if(document.hidden||document.querySelector('dialog[open]')){pause();paint();return;}const time=Math.min(100,Math.floor(from+clock(now)/45));commit('wait',time);host.querySelector('[data-cycle-clock]').textContent=time+'%';host.querySelector('[data-cycle-progress]').value=time;const source=host.querySelector('[data-cycle-source]');if(first&&cycleStatus(get()).stage==='evaporating'){source.textContent='남은 물 '+Math.round((100-time*.05)*10)/10;const glass=host.querySelector('[data-cycle-source-art]');if(glass)glass.innerHTML=cycleGlass(100-time*.05,{source:true});}const drops=host.querySelector('[data-cycle-droplets]');if(drops&&(cycleMissing(get())==='cold'?cycleStatus(get()).stage==='condensing':first))drops.innerHTML=cycleDrops(time);if(time<100)frame=requestAnimationFrame(tick);else{pause();if(cycleStatus(get()).stage==='collected')pour();else paint();}};
   frame=requestAnimationFrame(tick);

@@ -78,3 +78,11 @@
 #field-greenhouse .cycle-heading{display:none}
 #field-greenhouse .cycle-scene article{overflow:hidden}
 @media(max-width:600px){#field-greenhouse{grid-template-rows:auto auto auto auto}.cycle-scene article{overflow:visible}}
+
+/* The entire current time step, including its number, starts the greenhouse clock. */
+#field-greenhouse .transform-progress li[aria-current]{position:relative}
+#field-greenhouse [data-cycle-start]{padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit}
+#field-greenhouse [data-cycle-start]::after{content:"";position:absolute;inset:0;border-radius:999px}
+#field-greenhouse [data-cycle-start]:enabled{cursor:pointer}
+#field-greenhouse [data-cycle-start]:disabled{opacity:1;cursor:default}
+#field-greenhouse [data-cycle-start]:focus-visible::after{outline:3px solid #714e16;outline-offset:2px}

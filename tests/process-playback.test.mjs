@@ -139,3 +139,33 @@ test('leaving during greenhouse wiping cancels preparation',t=>{
  h.action.dataset.cycleAction='prepare';h.click();cleanup();h.advance(3000);
  assert.equal(cycleStatus(c).stage,'start');assert.equal(h.frames.size,0);
 });
+
+test('only the current greenhouse time step starts its clock, once per wait',t=>{
+ const h=playbackHarness(t,'cycle'),c=chapterState(10);c.moves.cycleMissing='receiver';
+ const commit=(step,time)=>cycleAction(c,{step,time});
+ h.mount(cycleView(c));h.onCleanup(bindCycle(h.host,()=>c,commit,()=>false,{}));
+ const label={closest:selector=>selector==='[data-cycle-start]'?label:null};
+ const press=()=>h.host.dispatchEvent({type:'click',target:label});
+ for(const [text,active,next] of [['시간 보내기','evaporating','stalled'],['다시 시간 보내기','condensing','collected']]){
+  const html=cycleView(c);
+  assert.equal(html.match(/data-cycle-start/g)?.length,1);
+  assert.ok(html.includes('data-cycle-start>'+text+'</button>'));
+  press();press();assert.equal(cycleStatus(c).stage,active);assert.equal(h.frames.size,1);
+  h.advance(6200);assert.equal(cycleStatus(c).stage,next);
+  assert.doesNotMatch(cycleView(c),/data-cycle-start/);
+  if(next==='stalled')commit('place-receiver');
+ }
+});
+
+test('a new press immediately after greenhouse placement is distinct from the trailing drag click',t=>{
+ const h=playbackHarness(t,'cycle'),c=chapterState(10);c.moves.cycleMissing='cold';
+ const commit=(step,time)=>cycleAction(c,{step,time});
+ commit('wait',100);h.mount(cycleView(c));h.onCleanup(bindCycle(h.host,()=>c,commit,()=>false,{}));
+ const part={dataset:{cyclePart:'cold'},classList:{add(){},remove(){}},style:{},closest(selector){return selector==='[data-cycle-part]'?this:null;}};
+ h.doc.elementFromPoint=()=>({closest:()=>({dataset:{cycleDrop:'cold'}})});
+ const send=(type,x,target=part)=>h.host.dispatchEvent({type,target,button:0,pointerId:1,clientX:x,clientY:0,preventDefault(){}});
+ send('pointerdown',0);send('pointermove',80);send('pointerup',80);
+ h.click();assert.equal(cycleStatus(c).stage,'fixed','ignore the stray click from release');
+ h.advance(75);send('pointerdown',160,h.action);send('pointerup',160,h.action);h.click();
+ assert.equal(cycleStatus(c).stage,'condensing');assert.equal(h.frames.size,1);
+});
