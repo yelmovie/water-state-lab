@@ -3,7 +3,6 @@
 import {createChoiceLock} from './choice-lock.js';
 import {sortCards,nextSortCard,activityReady,experimentActivities} from './activity-model.js';
 import {pipeChoices} from './freeze-talk.js';
-import {workshopProbe,faultPart} from './workshop-controls.js';
 import {pouringKey} from './scene-model.js';
 import {transformAsk} from './fieldwork-model.js';
 import {clearPartLock} from './greenhouse-cycle.js';
@@ -35,9 +34,6 @@ const rules=[
  {id:'chain',route:8,pick:/^ix-chain-/,look:/^ix-cup-record-/,all:cupRecords,
   wrong:(a,s)=>{const o=experimentActivities(8,s),e=o.explain,k=a.slice(9);return chainOrder.includes(k)&&!e.chain.includes(k)&&!e.summarySeen&&activityReady(7,o)&&chainOrder[e.chain.length]!==k;},
   hint:'7장 컵 기록 두 장을 하나씩 눌러 다시 봐.'},
- {id:'workshop',route:9,pick:/^(stop|why)-/,look:/^test-workshop$/,
-  wrong:(a,s)=>{const p=workshopProbe(s.lab.workshop);if(!p)return false;return a.startsWith('stop-')?!p.stop&&faultPart[p.fault]!==a.slice(5):!!p.stop&&!p.why&&p.fault!==a.slice(4);},
-  hint:'「같은 시간 뒤 물길 시험」을 눌러 물방울을 다시 따라가 봐.'},
  {id:'diagnosis',route:10,pick:/^diagnose-/,look:/^diagnosis-test$/,
   wrong:(a,s,final)=>{const d=final?.progress?.diagnosis;return !!d&&a.slice(9)!==d.fault;},
   hint:'「장치 시험」을 다시 눌러 물방울이 멈추는 곳을 봐.'},

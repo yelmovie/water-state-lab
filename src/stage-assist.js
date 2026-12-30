@@ -41,11 +41,6 @@ function explainStep(a,q){
  if(e.time<100)return watch('음료병을 지켜봐','어느 병 바깥에 물방울이 생기는지 봐.');
  return e.transfer?null:step('ix-record',1600,'차가운 병에도 물방울이 생겼어','공기 중 수증기가 충분하고 표면이 충분히 차가우면 물방울이 생겨.');
 }
-function workshopStep(s){
- const last=s.trials.at(-1);
- if(!last||last.signature!==testCollector(s.parts,s.cold,s.angle).signature)return step('test-workshop',900,'물방울을 따라가 봐','물이 어디까지 가는지 지켜봐.');
- return null;
-}
 function finalStep(final){
  const f=final?.progress,d=f?.diagnosis;
  if(!final?.design||!d||f.tested)return null;
@@ -67,7 +62,7 @@ export function assistStep(n,state,final=null){
  if(n===6)return activityReady(6,a)?null:heatStep(a.compare);
  if(n===7)return activityReady(7,a)?null:dewStep(a.dew,q);
  if(n===8)return activityReady(8,a)?null:explainStep(a,q);
- if(n===9)return workshopStep(state.lab.workshop);
+ if(n===9)return null; // Each tap already runs the experiment.
  if(n===10)return finalStep(final);
  return null;
 }
@@ -77,7 +72,7 @@ export function observationDwell(n,state){
  const o=state.activities.observe;
  if(n===4)return ['reduce','add'].includes(pipeStep(state.activities.pipe))?260:2200;
  if(n===3)return 900; // Active cooling is awaited by the shared playback controller.
- if(n===9)return 3200; // Long enough to read why the water stopped.
+ if(n===9)return 3200;
  return n===1&&(o.step===0?o.pours.length===2:o.step===1&&o.iceMoved)?3600:1250;
 }
 

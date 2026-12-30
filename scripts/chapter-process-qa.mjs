@@ -101,8 +101,8 @@ try{
   assert.equal(await page.evaluate(()=>window.__qaGame.scene.getScenes(true)[0].children.list.filter(o=>o.texture?.key==='drink-bottle').length),2,'cup summary opens both bottle illustrations');
   await click('ix-transfer-predict-cold');await click('ix-bottle-start');await scrub(8);await complete(8);
   await click('act-complete-4');await page.locator('dialog.concept-dialog[open]').waitFor();await stays('lab-8-concept',8);assert.equal(await page.locator('.collector-concept[open]').count(),0);await page.locator('[data-concept=close]').click();
-  await setup(9);await ready(9);await click('toggle-cold');await click('ramp-tilt');await click('funnel-fix');
-  await click('test-workshop');
+  await setup(9);await page.locator('.water-device').waitFor();await click('toggle-cold');await click('ramp-tilt');await click('funnel-fix');
+  assert.equal((await get()).lab.workshop.trials.length,4);
   assert.equal((await get()).lab.workshop.trials.at(-1).ok,true);await stays('lab-9-done',9);await layout('flow-lab-9-done');checks.push('lab-9');
   await click('complete-5');await page.locator('.collector-concept[open] [data-collector-continue]').click();
   const neuti=page.locator('dialog.water-stage-dialog[open]');

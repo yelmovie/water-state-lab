@@ -2,7 +2,7 @@ import {measureStatus,measureTask,specimenMovable} from './freeze-measure.js';
 import {coreTransfer} from './core-transfer.js';
 import {cupSummarySeen,activityReady,experimentActivities,heatingTrial,nextSortCard,sortCards,pipeStep} from './activity-model.js';
 import {currentTrialValid,testCollector,stageLessons,observations} from './domain.js';
-import {funnelSeat,workshopProbe,gapMisses} from './workshop-controls.js';
+import {liveRun,funnelPlaced} from './workshop-controls.js';
 import {icon,esc} from './ui.js';
 import {iceSeat,pouringKey} from './scene-model.js';
 
@@ -103,16 +103,14 @@ export function experimentMove(n,state,final){
   return s.time<70?move('tap','음료병에도 같은 일이 생길까?','시계를 눌러 두 병 바깥을 비교해 봐.',time(n)):move('tap','음료병 바깥을 끝까지 봐','시간 관찰이 끝나면 두 병의 모습이 기록돼.',time(n));
  }
  if(n===9){
-  const s=state.lab.workshop,last=s.trials.at(-1),live=last?.signature===testCollector(s.parts,s.cold,s.angle).signature,seat=funnelSeat(s.parts.ramp);
-  const p=workshopProbe(s);
-  if(!live)return move('tap','물방울을 따라가 봐','‘같은 시간 뒤 물길 시험’을 눌러 물방울이 어디까지 가는지 봐.',actions('test-workshop'));
-  if(p&&!p.stop)return {...move('tap','물방울이 어디서 멈췄어?','그림에서 물방울이 멈춘 곳을 누르거나 골라 봐.',`${board},[data-action^="stop-"]`),cue:false};
-  if(p&&!p.why)return {...move('tap','왜 거기서 멈췄을까?','멈춘 자리를 보고 까닭을 골라 봐.','[data-action^="why-"]'),cue:false};
-  if(p?.why==='cold')return move('tap','판을 차갑게 만들어 봐','수증기는 차가운 판에 닿아야 물방울이 돼. ‘냉각팩 붙이기’를 눌러 봐.',actions('toggle-cold'));
-  if(p?.why==='flat')return move('tap','경사판을 기울여 봐','물은 아래로 흘러. ‘경사판 기울이기’를 눌러 봐.',actions('ramp-tilt'));
+  const s=state.lab.workshop;
   if(currentTrialValid(s))return move('next','물이 물통에 모였어!',stageLessons[9],actions('complete-5'));
-  if(last?.ok)return move('tap','한 조건을 바꾸어 비교해 봐','물이 잘 모였어. 냉각을 껐다 켜며 결과를 비교해 봐. 더 살펴보기에서 직접 시험할 수도 있어.',actions('toggle-cold'));
-  return move('drag',gapMisses(s)>=2?'깔때기를 빛나는 자리로 옮겨 봐':'깔때기를 옮겨 봐','경사판 끝의 물을 받게 깔때기를 끌어 놓거나 ‘깔때기 옮기기’를 눌러 봐.',actions('funnel-fix'),[[s.parts.funnel.x,Math.round(s.parts.funnel.y*.64+10),110,110]]);
+  const ask=(title,hint)=>move('tap',title,hint);
+  if(!s.cold)return ask('물방울이 맺히려면 어떻게 할까?','차가운 컵 겉에 물방울이 맺혔지? 판의 온도를 바꿀 방법을 찾아봐.');
+  if(s.angle<=0)return ask('판에 고인 물을 어떻게 흘려보낼까?','판의 한쪽 끝을 낮추면 물이 어느 쪽으로 흐를까?');
+  if(!funnelPlaced(s))return ask('물이 새고 있어. 어떻게 받을까?','판 끝에서 떨어지는 물을 받아 줄 도구를 찾아봐.');
+  if(!liveRun(s))return move('test','고친 장치에 물이 모일까?','지금 만든 물길을 확인해 봐.',actions('test-workshop'));
+  return move('tap','처음 모습과 비교해 볼까?','처음부터 다시 만들어 두 모습을 비교해 봐.',actions('workshop-retry'));
  }
  const f=final?.progress,d=f?.diagnosis;
  if(!final?.design)return move('next','먼저 물 모으는 장치를 만들어 봐','공방에서 완성한 장치로 코어를 다시 움직일 수 있어.',actions('screen-9'));

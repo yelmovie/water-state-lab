@@ -7,7 +7,6 @@ import {guidedQuestion,guidedRoutineAction,handleGuidedAction} from '../src/guid
 import {sortCards} from '../src/activity-model.js';
 import {pipeChoices} from '../src/freeze-talk.js';
 import {chapterState,transformationObserved,transformAsk} from '../src/fieldwork-model.js';
-import {testCollector} from '../src/domain.js';
 
 // The child who presses the next choice after a wrong one (아이 3) is stopped; looking again opens it; a right first answer sees nothing.
 test('a wrong sort answer closes the choices until a card picture is pressed again',()=>{
@@ -40,10 +39,9 @@ test('a wrong heat answer opens again after a cup is pressed',()=>{
  assert.equal(answerGate('ix-heat-where-air',s),'pass');
 });
 
-test('activity 9 reasons stay closed after a wrong one until the water path is run again',()=>{
- const s=initialState();s.route=9;const w=s.lab.workshop;w.cold=false;w.trials.push(testCollector(w.parts,w.cold,w.angle));
- assert.equal(answerGate('stop-ramp',s),'lock');assert.equal(answerGate('stop-funnel',s),'block');assert.equal(answerGate('stop-plate',s),'block');
- assert.equal(answerGate('test-workshop',s),'open');assert.equal(answerGate('stop-plate',s),'pass');
+test('activity 9 allows immediate experiments in any order',()=>{
+ const s=initialState();s.route=9;
+ for(const a of ['funnel-fix','ramp-tilt','toggle-cold'])assert.equal(answerGate(a,s),'pass');
 });
 
 const roadAt=(stage)=>{const s=initialState();s.route=2;s.fieldwork.active=2;const c=chapterState(2);c.marks=['freeze','melt','evaporate'];Object.assign(c.moves,{freeze:'before-freezer',melt:'seen',evaporate:'seen',dewStage:stage,dewTime:'100'});s.fieldwork.chapters[2]=c;return s;};

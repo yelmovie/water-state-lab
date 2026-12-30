@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {funnelSeat,rampTilt,workshopProbe,faultPart,gapMisses,liveRun} from '../src/workshop-controls.js';
+import {funnelSeat,rampTilt,liveRun} from '../src/workshop-controls.js';
 import {workshopView,handleWorkshop,finalView} from '../src/workshop.js';
 import {state,initialState} from '../src/state.js';
 import {targetParts,testCollector,defaultParts,currentTrialValid} from '../src/domain.js';
@@ -11,35 +11,31 @@ const toastBox={textContent:'',classList:{add(){},remove(){}}};
 globalThis.document??={addEventListener(){},querySelector(sel){return sel==='#toast'?toastBox:null;},getElementById(){return null;}};
 const ctx={render(){},go(route){this.route=route;},pageDone(){}};
 const fresh=()=>{Object.assign(state,initialState());return state.lab.workshop;};
-const run=s=>handleWorkshop('test-workshop',ctx);
-// The child's path: tap where the water stopped, pick why, then use the fix that opened.
-const fix=action=>{const p=workshopProbe(state.lab.workshop);handleWorkshop('stop-'+faultPart[p.fault],ctx);handleWorkshop('why-'+p.fault,ctx);handleWorkshop(action,ctx);};
-const finish=()=>{run();fix('toggle-cold');run();fix('ramp-tilt');run();fix('funnel-fix');run();};
+const fixes=['toggle-cold','ramp-tilt','funnel-fix'];
+const finish=()=>fixes.forEach(action=>handleWorkshop(action,ctx));
 
 test('the seat a child aims for is the model\'s working design',()=>{
  assert.deepEqual(funnelSeat(targetParts.ramp),targetParts.funnel);
  assert.equal(testCollector(targetParts,true,rampTilt).ok,true);
 });
-test('stage 9 starts with only the ramp and funnel to fix',()=>{
+test('stage 9 starts with all the fixed parts aligned and the funnel to the side',()=>{
  const start=defaultParts();
  for(const key of ['plate','ramp','tube','bucket'])assert.deepEqual(start[key],targetParts[key]);
  assert.notDeepEqual(start.funnel,targetParts.funnel);
 });
-test('each run asks where and why the water stopped before naming the reason, and three fixes finish the stage',()=>{
+test('one tap per condition, with an immediate measured result and no separate quiz or repeat test',()=>{
  const s=fresh();
- assert.doesNotMatch(workshopView(),/data-action="(toggle-cold|ramp-tilt|funnel-fix)"/,'no fix before the first run');
- run();
- assert.doesNotMatch(workshopView(),/어디서 멈췄어/,'the guide title asks it; the result line does not repeat it');assert.match(workshopView(),/data-action="stop-plate"/);
- handleWorkshop('stop-plate',ctx);assert.match(workshopView(),/data-action="why-cold"/);
- handleWorkshop('why-cold',ctx);assert.match(workshopView(),/판이 차갑지 않아서/);
- handleWorkshop('toggle-cold',ctx);run();
- handleWorkshop('stop-ramp',ctx);handleWorkshop('why-flat',ctx);
- assert.match(workshopView(),/평평해서/);assert.equal(currentTrialValid(s),false);
- handleWorkshop('ramp-tilt',ctx);run();
- handleWorkshop('stop-funnel',ctx);handleWorkshop('why-gap',ctx);
- assert.match(workshopView(),/어긋나서/);assert.equal(currentTrialValid(s),false);
- handleWorkshop('funnel-fix',ctx);run();
- assert.match(workshopView(),/아래로 흘러 물통에 모였어/);assert.equal(currentTrialValid(s),true);
+ assert.doesNotMatch(workshopView(),/data-action="(test-workshop|stop-|why-|three-device|complete-5)/);
+ for(const action of fixes)assert.ok(workshopView().includes('data-action="'+action+'"'));
+ handleWorkshop('toggle-cold',ctx);
+ assert.deepEqual(s.trials.map(t=>t.generated),[0,100]);
+ assert.equal(liveRun(s).retained,100);assert.equal(currentTrialValid(s),false);
+ handleWorkshop('ramp-tilt',ctx);
+ assert.equal(liveRun(s).lost,100);assert.equal(currentTrialValid(s),false);
+ handleWorkshop('funnel-fix',ctx);
+ assert.equal(liveRun(s).collected,100);assert.equal(currentTrialValid(s),true);
+ assert.equal(s.trials.length,4);
+ assert.match(workshopView(),/data-action="complete-5"/);assert.match(workshopView(),/data-action="three-device"/);
  assert.equal(workshopProgress(9).steps.every(step=>step.done),true);
 });
 test('finishing stage 9 records a design stage 10 can repair',()=>{
@@ -49,72 +45,85 @@ test('finishing stage 9 records a design stage 10 can repair',()=>{
  assert.equal(ctx.route,10);assert.deepEqual(state.evidence[5].parts,targetParts);assert.equal(state.evidence[5].result.ok,true);
  assert.ok(s.trials.length>=3);
 });
-test('autoplay runs and fixes, but stops for the child at where the water stopped and why',async()=>{
- globalThis.document??={addEventListener(){},querySelector(){return null;},getElementById(){return null;}};
+test('all six orders work, including double taps and early funnel placement',()=>{
+ for(const first of fixes)for(const second of fixes.filter(x=>x!==first)){
+  const s=fresh(),order=[first,second,fixes.find(x=>x!==first&&x!==second)];
+  for(const [i,action] of order.entries()){
+   handleWorkshop(action,ctx);
+   const measured=structuredClone(s);
+   handleWorkshop(action,ctx);
+   assert.deepEqual(s,measured,'a repeat tap must not undo a fix');
+   assert.equal(currentTrialValid(s),i===2);
+   assert.equal(workshopProgress(9).steps.filter(x=>x.done).length,i+1);
+  }
+  assert.deepEqual(s.parts,targetParts);
+ }
+});
+test('teacher observation waits for the child at every edit',async()=>{
  const {observationStep}=await import('../src/observation-play.js');
  const {assistStep}=await import('../src/stage-assist.js');
- const s=fresh(),seen=[],asked=[];
- for(let i=0;i<30&&!currentTrialValid(s);i++){
-  const step=assistStep(9,state)?.action??observationStep(9,state);
-  if(step){seen.push(step);handleWorkshop(step,ctx);continue;}
-  // Playback waits here: the child answers, then it carries on.
-  const p=workshopProbe(s);assert.ok(p&&!p.why,'it only waits on a question');
-  const answer=!p.stop?'stop-'+faultPart[p.fault]:'why-'+p.fault;asked.push(answer);handleWorkshop(answer,ctx);
- }
- assert.deepEqual(seen,['test-workshop','toggle-cold','test-workshop','ramp-tilt','test-workshop','funnel-fix','test-workshop']);
- assert.deepEqual(asked,['stop-plate','why-cold','stop-ramp','why-flat','stop-funnel','why-gap']);
- assert.equal(currentTrialValid(s),true);
-});
-test('pressing the first, then second, then third button never walks through the questions',()=>{
- const s=fresh();run();
- const order=prefix=>[...workshopView().matchAll(new RegExp(`data-action="(${prefix}-[a-z]+)"`,'g'))].map(m=>m[1]);
- const where=order('stop'),why=[];
- handleWorkshop('stop-plate',ctx);why.push(...order('why'));
- assert.equal(where.length,3);assert.equal(why.length,3);
- // Faults come cold, flat, gap. The k-th fault's answer is never the k-th button, in either question.
- ['cold','flat','gap'].forEach((fault,k)=>{
-  assert.notEqual(where.indexOf('stop-'+faultPart[fault]),k,'where: '+fault);
-  assert.notEqual(why.indexOf('why-'+fault),k,'why: '+fault);
- });
- // From the start, the first button of each question is wrong.
- const t=fresh();run();
- handleWorkshop(where[0],ctx);assert.equal(workshopProbe(t).stop,'','the first place button is not the answer');
- handleWorkshop('stop-plate',ctx);handleWorkshop(why[0],ctx);assert.equal(workshopProbe(t).why,'','the first reason button is not the answer');
- // The right answers still finish as before.
- fresh();finish();assert.equal(currentTrialValid(state.lab.workshop),true);
-});
-test('moving a part after a good run asks for a new run',()=>{
- const s=fresh();
- finish();assert.equal(currentTrialValid(s),true);
- handleWorkshop('ramp-tilt',ctx);
- assert.equal(currentTrialValid(s),false);
-});
-
-test('fixes stay locked until a run shows where and why the water stopped',()=>{
- const s=fresh();
- handleWorkshop('toggle-cold',ctx);assert.equal(s.cold,false,'no fix before a run');
- run();handleWorkshop('toggle-cold',ctx);assert.equal(s.cold,false,'no fix before finding the stop');
- handleWorkshop('stop-ramp',ctx);assert.equal(workshopProbe(s).stop,'','a wrong place is not taken');
- handleWorkshop('stop-plate',ctx);handleWorkshop('why-flat',ctx);assert.equal(workshopProbe(s).why,'','a wrong reason is not taken');
- handleWorkshop('why-cold',ctx);handleWorkshop('ramp-tilt',ctx);assert.equal(s.angle,0,'only the fix for the found reason opens');
- handleWorkshop('toggle-cold',ctx);assert.equal(s.cold,true);
- assert.equal(liveRun(s),null,'the fix asks for a new run');
-});
-
-test('the funnel target ring waits for two leaks off a cold tilted ramp',()=>{
- const s=fresh();
- run();fix('toggle-cold');run();fix('ramp-tilt');run();
- assert.equal(gapMisses(s),1);
- handleWorkshop('stop-funnel',ctx);run();
- assert.equal(gapMisses(s),2);
-});
-
-test('the first guide on stage 9 names no part to fix',async()=>{
  const {experimentMove}=await import('../src/stage-guide.js');
- fresh();state.route=9;
- const m=experimentMove(9,state);
- assert.doesNotMatch(m.title+m.instruction,/냉각|경사판|깔때기|연결관/);
- assert.match(m.target,/test-workshop/);
+ const s=fresh();state.route=9;state.settings.autoObservation=true;
+ for(const a of fixes){
+  assert.equal(observationStep(9,state),null);assert.equal(assistStep(9,state),null);
+  assert.equal(experimentMove(9,state).kind,'tap');
+  handleWorkshop(a,ctx);
+ }
+ assert.equal(currentTrialValid(s),true);
+ assert.equal(experimentMove(9,state).kind,'next');
+});
+test('resume an old failed trial, a pending edit, or a successful design without comparison',()=>{
+ const s=fresh();
+ s.cold=true;s.trials.push(testCollector(s.parts,true,0));
+ handleWorkshop('ramp-tilt',ctx);
+ handleWorkshop('funnel-fix',ctx);
+ assert.equal(currentTrialValid(s),true);
+ const t=fresh();t.cold=true;t.angle=rampTilt;
+ t.trials.push(testCollector(t.parts,true,0));
+ handleWorkshop('funnel-fix',ctx);
+ assert.equal(t.trials.at(-2).lost,100);assert.equal(currentTrialValid(t),true);
+ const u=fresh();u.cold=true;u.angle=rampTilt;u.parts=structuredClone(targetParts);
+ u.trials=[testCollector(u.parts,true,rampTilt)];
+ assert.equal(currentTrialValid(u),false);
+ assert.match(workshopView(),/data-action="workshop-retry"/);
+ handleWorkshop('workshop-retry',ctx);
+ assert.equal(u.trials[0].ok,true);assert.equal(currentTrialValid(u),false);finish();assert.equal(currentTrialValid(u),true);
+});
+test('a misplaced funnel from an earlier drag snaps into place without losing the comparison',()=>{
+ const s=fresh();s.cold=true;s.angle=rampTilt;s.parts.funnel.x=347;s.parts.funnel.y=160;
+ s.trials=[testCollector(s.parts,true,rampTilt)];handleWorkshop('funnel-fix',ctx);
+ assert.deepEqual(s.parts.funnel,targetParts.funnel);assert.equal(currentTrialValid(s),true);
+ handleWorkshop('complete-5',ctx);assert.equal(state.evidence[5].comparison[0].design.parts.funnel.x,347);
+});
+test('retry changes only this design, leaving earned evidence intact',()=>{
+ const s=fresh();finish();handleWorkshop('complete-5',ctx);
+ state.lab.final.coreHeight=55;const evidence=structuredClone(state.evidence[5]);handleWorkshop('workshop-retry',ctx);
+ assert.equal(s.cold,false);assert.equal(s.angle,0);assert.deepEqual(s.parts,defaultParts());
+ assert.equal(currentTrialValid(s),false);assert.deepEqual(state.evidence[5],evidence);
+ finish();handleWorkshop('complete-5',ctx);assert.equal(state.lab.final.coreHeight,55);
+});
+test('the moving diagram and the keyboard controls offer the same remaining choices',()=>{
+ const s=fresh();
+ for(const a of fixes){
+  const html=workshopView();
+  for(const action of fixes){
+   const key='data-action="'+action+'"';
+   assert.ok(html.includes('<button')&&html.includes(key));
+   const activeRect=html.match(/<rect [^>]*data-action="[^"]+"[^>]*>/g)||[];
+   assert.equal(activeRect.some(r=>r.includes(key)),fixes.indexOf(action)>=fixes.indexOf(a));
+  }
+  handleWorkshop(a,ctx);
+ }
+ assert.ok(liveRun(s).ok);assert.doesNotMatch(workshopView(),/data-tap/);
+});
+test('reduced motion shows the same result and older untested complete designs can finish',()=>{
+ const s=fresh();state.settings.reduced=true;
+ s.trials=[testCollector(s.parts,s.cold,s.angle)];
+ Object.assign(s,{parts:structuredClone(targetParts),cold:true,angle:rampTilt});
+ assert.match(workshopView(),/data-action="test-workshop"/);
+ handleWorkshop('test-workshop',ctx);
+ assert.equal(currentTrialValid(s),true);assert.match(workshopView(),/bench-fill/);
+ assert.doesNotMatch(workshopView(),/<animate/);
 });
 
 test('core height buttons and valve controls invalidate a previous flow and respect bounds',()=>{
@@ -156,11 +165,6 @@ test('choosing the cause after a successful repair unlocks the visible core conn
   handleWorkshop('diagnose-'+fault,ctx);
   assert.equal(d.resolved,false,'a stale successful trial cannot approve a changed device');
  }
-});
-
-test('the required water-path test stays outside the optional details',()=>{
- fresh();const html=workshopView(),test=html.indexOf('data-action="test-workshop"');
- assert.ok(test>0);assert.ok(test<html.indexOf('<details>'));
 });
 
 test('the map takes a child back to the unfinished final stage, not to stage 9 again',()=>{

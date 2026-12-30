@@ -1070,3 +1070,42 @@ button.bench-legend{display:block;border:0;background:none;font:inherit;color:in
 .process-board,.tray-comparison{position:relative}
 .change-look{position:absolute;inset:0;z-index:2;padding:0;border:0;background:transparent;border-radius:16px;cursor:pointer}
 .change-card{display:inline-flex;align-items:center;gap:4px;margin-right:10px}.change-card img{width:44px;height:44px;object-fit:contain;border-radius:8px;background:#f3fbff}.change-card b{font-size:18px;color:#3a6f86}
+
+/* Water workshop. Use a single board for the illustration and its tap targets. */
+.scene-9 .workshop-layout .water-device{display:block;flex:1;width:100%;height:100%;min-height:0;overflow:hidden;touch-action:manipulation;user-select:none}
+.water-device .device-label{font:800 19px var(--font-body,sans-serif);fill:#153e48;stroke:#fffff5;stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+.water-device .device-part{cursor:pointer}
+.water-device .device-part:active{opacity:.75}
+.water-device>g:not(.device-part),.water-device>path,.water-device>ellipse{pointer-events:none}
+.scene-9 .workspace-controls .bench-panel{display:contents!important}
+.scene-9 .bench-tools{display:grid;grid-template-columns:repeat(3,1fr);width:min(100%,940px);gap:clamp(8px,1.6vw,20px);pointer-events:auto}
+.scene-9 .bench-tool{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1vw,14px);min-height:clamp(68px,9vh,94px);padding:6px 10px;border:2px solid #307772;border-radius:20px;background:linear-gradient(#fffef9,#f5fffa);box-shadow:0 5px 0 #1b665f,0 8px 14px #123d5340;cursor:pointer;color:#184a48;font:800 clamp(19px,1.9vw,26px)/1.22 var(--font-body,sans-serif);word-break:keep-all;touch-action:manipulation}
+.scene-9 .tool-face{display:grid;place-items:center;width:clamp(48px,5.2vw,68px);flex:none;aspect-ratio:1;border-radius:50%;background:#dcf2ef}
+.scene-9 .tool-face>svg{width:94%;height:94%}
+.scene-9 .workspace-controls .bench-tool.fixed{display:flex!important;background:#e8fbf6f7;color:#28594c;box-shadow:0 2px 0 #6b9b85;border-color:#74a68d;cursor:default;opacity:1;filter:none}
+.scene-9 .fixed .tool-face{background:#228362;color:white;width:32px}
+.scene-9 .fixed .tool-face>svg{width:70%;height:70%;stroke-width:3}
+.scene-9 .bench-tool:focus-visible{outline:5px solid #ffb73f;outline-offset:3px}
+.scene-9 .bench-tool:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 #19534f}
+.scene-9 .bench-panel>.btn{min-height:62px;font-size:clamp(20px,2vw,27px);padding:12px 28px}
+.scene-9 .workspace-detail-content{display:grid;gap:10px;width:min(460px,95%)}
+.scene-9 .workspace-detail-content>.btn{min-height:52px;font-size:20px}
+@media (hover:hover){.scene-9 .bench-tool:not(:disabled):hover,.water-device .device-part:hover{filter:brightness(1.05) drop-shadow(0 1px 6px #f9b843)}}
+@media(max-height:550px),(max-width:850px){
+ .scene-9 .bench-tool{min-height:54px;padding:5px 6px;font-size:17px;gap:5px;border-radius:15px}
+ .scene-9 .tool-face{width:36px}
+ .scene-9 .fixed .tool-face{width:25px}
+ .scene-9 .bench-panel>.btn{min-height:50px;font-size:18px}
+}
+@media(max-width:590px){
+ .scene-9 .bench-tool{flex-direction:column;gap:3px;font-size:16px;min-height:74px}
+ .scene-9 .bench-tools{gap:6px;align-items:stretch}
+ .scene-9 .workspace-controls{left:4px;right:4px}
+}
+.scene-9 .water-device .device-part>rect{pointer-events:all;touch-action:manipulation}
+@media(orientation:landscape){
+ .guided-shell.scene-9 .workshop-layout.workspace-stage{background-size:cover,auto max(124%,56.25vw);background-position:center,center top}
+}
+@media(max-height:550px){
+ .water-device .device-label{font-size:25px}
+}

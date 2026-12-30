@@ -4,7 +4,7 @@ import {addStudyFrames,studySheets} from './study-materials.js';
 import {createIceScene,createClothScene,createWaterDrawing,createDewScene} from './study-scenes.js';
 import {createPouringScene,drawBeakerWater,drawVessel,waterSurfaceY} from './pouring-scene.js';
 import {createFreezeScene} from './freeze-scene.js';
-import {partPosition,funnelSeat,workshopProbe,fixOpen,gapMisses} from './workshop-controls.js';
+import {partPosition} from './workshop-controls.js';
 
 import {state,save} from './state.js';
 import {playCue} from './sound.js';
@@ -43,7 +43,7 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
    this.load.on('loaderror',()=>{this.assetLoadFailed=true;});
    this.load.image('buddy','/assets/v2/buddy-poses-clean.webp');
    if(route!=='map'){
-    const materials=route===1?['cloth','ice']:route===5?['painting']:route===7?['dew','tools','cloth']:route===8?['dew','tools']:[9,10].includes(route)?['tools']:[];
+    const materials=route===1?['cloth','ice']:route===5?['painting']:route===7?['dew','tools','cloth']:route===8?['dew','tools']:route===10?['tools']:[];
     for(const key of materials)this.load.image('real-'+key,'/assets/learning/'+studySheets[key].file);
     this.load.image('equipment','/assets/v2/equipment-atlas.webp');
     this.load.image('workshop','/assets/v2/workshop-atlas.webp');
@@ -150,10 +150,10 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
   createBuddy(){
    // These experiments use the Bangul guide outside the observation surface.
    if([8,10].includes(route))return;
-   const seats={1:[55,312],2:[655,165],3:[80,313],5:[674,326],6:[54,318],7:[670,318],8:[47,318],9:[660,126],10:[657,120]},[x,y]=seats[route];
+   const seats={1:[55,312],2:[655,165],3:[80,313],5:[674,326],6:[54,318],7:[670,318],8:[47,318],10:[657,120]},[x,y]=seats[route];
    this.buddyHome={x,y};this.buddyShadow=this.add.ellipse(x,y-3,43,12,0x39616b,.16).setDepth(10);
    this.buddy=this.prop(x,y,0,96,'buddy').setOrigin(.5,1).setDepth(11).setInteractive({useHandCursor:true});
-   const hints={1:'도구를 잡고 옮겨 봐. 달라진 모습을 함께 찾자!',2:'그림을 아래 칸으로 옮겨 줘. 관찰한 성질이 단서야.',3:'같은 물을 얼리고 녹여 보자. 높이와 무게를 비교해!',5:'같은 그림에 물의 양만 달라. 어느 쪽이 먼저 마르는지 비교해 봐!',6:'뜨거운 컵은 만지지 않아. 떨어져서 물속 기포와 처음 물높이를 비교해 보자.',7:'수건으로 컵의 겉면을 닦아 봐. 닦은 자리에 다시 생길까?',8:'직접 모은 증거로 물방울이 온 길을 이어 줘.',9:'부품을 옮겨 물길을 만들자. 경사판 손잡이도 움직여 봐!',10:'고친 물길에서 코어까지 물을 보내 줘!'};
+   const hints={1:'도구를 잡고 옮겨 봐. 달라진 모습을 함께 찾자!',2:'그림을 아래 칸으로 옮겨 줘. 관찰한 성질이 단서야.',3:'같은 물을 얼리고 녹여 보자. 높이와 무게를 비교해!',5:'같은 그림에 물의 양만 달라. 어느 쪽이 먼저 마르는지 비교해 봐!',6:'뜨거운 컵은 만지지 않아. 떨어져서 물속 기포와 처음 물높이를 비교해 보자.',7:'수건으로 컵의 겉면을 닦아 봐. 닦은 자리에 다시 생길까?',8:'직접 모은 증거로 물방울이 온 길을 이어 줘.',10:'고친 물길에서 코어까지 물을 보내 줘!'};
    this.buddyHint=hints[route];this.buddy.on('pointerdown',()=>{this.buddySpeak(this.buddyHint);this.reactAt(this.buddy.x,this.buddy.y-30);});
    if(!reduced())this.buddyIdle=this.tweens.add({targets:this.buddy,y:y-4,duration:1700,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
   }
@@ -306,36 +306,25 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
     this.text(360,25,'설명 그림 · 수증기는 눈에 보이지 않아',16);return;
   }
   workshopScene(){
-   const final=route===10,context=final?finalContext():null,s=final?context.progress.diagnosis.working:state.lab.workshop;
+   const context=finalContext(),s=context.progress.diagnosis.working;
    const names=['plate','ramp','funnel','tube','bucket'];const scale=.64,offset=10;
-   const result=final?context.progress.diagnosis.tests.at(-1):s.trials.at(-1);
+   const result=context.progress.diagnosis.tests.at(-1);
    const valid=()=>!this.dragging&&result?.signature===testCollector(s.parts,s.cold,s.angle).signature;
    const firstBreak=result?.steps?.find(step=>!step.ok);const breakLabel=firstBreak?this.text(430,27,'붉은 표시: 처음 멈춘 곳',17,'#9a3629').setBackgroundColor('#fff1e6').setPadding(8,4).setDepth(12).setVisible(false):null,breakMark=this.add.graphics().setDepth(8.5);// above every part (≤8), under the part names (9)
    const labelPosition=(obj,key)=>key==='plate'?[obj.x,Math.max(19,obj.y-44)]:key==='ramp'?[obj.x+65,Math.max(19,obj.y-44)]:[obj.x+(obj.x>570?-68:68),obj.y];
    this.parts={};names.forEach((key,i)=>{
-    const p=s.parts[key],obj=this.prop(p.x,p.y*scale+offset,i,key==='plate'?120:key==='ramp'?150:85,'workshop',key==='funnel'&&(final?context.progress.diagnosis.processVersion!==3||context.progress.diagnosis.tests.length>0:fixOpen(s,'funnel-fix')));this.parts[key]=obj;
-    if(key==='funnel'||!final)obj.setInteractive({pixelPerfect:true,alphaTolerance:96,useHandCursor:true});
+    const p=s.parts[key],obj=this.prop(p.x,p.y*scale+offset,i,key==='plate'?120:key==='ramp'?150:85,'workshop',key==='funnel'&&(context.progress.diagnosis.processVersion!==3||context.progress.diagnosis.tests.length>0));this.parts[key]=obj;
+    if(key==='funnel')obj.setInteractive({pixelPerfect:true,alphaTolerance:96,useHandCursor:true});
     obj.setDepth(s.selected===key?8:2);
-    obj.on('pointerdown',()=>{if(final)return;s.selected=key;Object.entries(this.parts).forEach(([k,part])=>part.setDepth(k===key?8:2));});
-    // A tap (not a drag) answers "where did the water stop?" while that is asked, and tilts the ramp once that fix is open.
-    if(!final){let press=null;obj.on('pointerdown',q=>{press={x:q.worldX,y:q.worldY};});obj.on('pointerup',q=>{if(!press||q.wasCanceled||Math.hypot(q.worldX-press.x,q.worldY-press.y)>12)return;press=null;const probe=workshopProbe(s),act=probe&&!probe.stop?'stop-'+key:key==='ramp'?'ramp-tilt':'';if(act)this.action(act);});}
     const label=this.text(...labelPosition(obj,key),['냉각판','경사판','깔때기','연결관','물통'][i],17).setDepth(9);
     if(key==='ramp'){obj.setDisplaySize(211,58);obj.setOrigin(.1,.5).setAngle(Math.atan(s.angle*2/180)*180/Math.PI);}
-    obj.onMove=()=>{const next=partPosition(key,obj.x,(obj.y-offset)/scale);obj.x=next.x;obj.y=final?p.y*scale+offset:next.y*scale+offset;label.setPosition(...labelPosition(obj,key));};
-    obj.onRelease=()=>{p.x=obj.x;p.y=Math.round((obj.y-offset)/scale);if(!final&&key==='funnel'){const seat=funnelSeat(s.parts.ramp);if(Math.hypot(p.x-seat.x,p.y-seat.y)<90)Object.assign(p,seat);}s.selected=key;this.reactAt(obj.x,obj.y);if(final){context.progress.diagnosis.resolved=false;context.progress.tested=false;context.progress.lever=0;if(!context.preview)save();later(()=>ctx.render());}else{s.compare=false;this.commit();}};
+    obj.onMove=()=>{const next=partPosition(key,obj.x,(obj.y-offset)/scale);obj.x=next.x;obj.y=p.y*scale+offset;label.setPosition(...labelPosition(obj,key));};
+    obj.onRelease=()=>{p.x=obj.x;p.y=Math.round((obj.y-offset)/scale);s.selected=key;this.reactAt(obj.x,obj.y);context.progress.diagnosis.resolved=false;context.progress.tested=false;context.progress.lever=0;if(!context.preview)save();later(()=>ctx.render());};
    });
    const coldPack=this.add.image(0,0,'real-tools','1').setDisplaySize(50,68).setDepth(10).setVisible(s.cold);
    this.tickPack=()=>{const plate=this.parts.plate;coldPack.setPosition(plate.x+42,plate.y-10).setVisible(s.cold);};
-   if(!final&&s.angle>0&&gapMisses(s)>=2){
-    const seat=funnelSeat(s.parts.ramp),x=seat.x,y=seat.y*scale+offset;
-    if(s.parts.funnel.x!==seat.x||s.parts.funnel.y!==seat.y){
-     const ring=this.add.circle(x,y,44,0xffdf91,.28).setStrokeStyle(4,0xe0a92e).setDepth(1);
-     this.text(x,y,'여기로!',18,'#8a5a10').setDepth(3);
-     if(!reduced())this.tweens.add({targets:ring,scale:1.18,alpha:.55,duration:700,yoyo:true,repeat:2});
-    }
-   }
    let core,coreLabel,valve,valveText;
-   if(final){
+   {
     // The core art keeps its inlet at the lower left; pipe and glow coordinates follow that image.
     const f=context.progress,coreArt=this.textures.exists('water-core');core=(coreArt?this.add.image(638,214,'water-core').setDisplaySize(84,170):this.prop(638,245,5,119,'workshop')).setDepth(6).setInteractive({useHandCursor:true});if(coreArt&&!f.tested)core.setTint(0xc4d2d6);else core.setAlpha(f.tested?1:.65);
     this.coreInlet=coreArt?{x:598,y:272}:{x:596,y:245};this.coreGlow=coreArt?{x:642,y:188,r:30}:{x:638,y:240,r:46};
@@ -366,7 +355,7 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
    }
    this.tick=t=>{
     this.dynamic.clear();const isValid=valid(),progress=1,bucket=s.parts.bucket,bx=bucket.x,by=bucket.y*scale+offset;
-    if(final){
+    {
      const f=context.progress,tr=coreTransfer(f,s),delta=tr.inletY-(this.textures.exists('water-core')?272:245);
      core.setY((this.textures.exists('water-core')?214:245)+delta);this.coreInlet.y=tr.inletY;this.coreGlow.y=(this.textures.exists('water-core')?188:240)+delta;
      if(valve){valve.setPosition(549,by+13+(tr.inletY-by-13)*.55).setAngle(f.valve*2.7);valveText.setPosition(549,valve.y-36).setText(`밸브 ${f.valve}%`);}
@@ -377,10 +366,10 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
       this.dynamic.lineStyle(1.5,tr.downhill?0x368578:0xbc654a,.9).lineBetween(578,tr.inletY,615,tr.inletY);
      }
     }
-    if(breakLabel)breakLabel.setVisible(isValid&&(final||!!workshopProbe(s)?.stop));
+    if(breakLabel)breakLabel.setVisible(isValid);
     // Connection entrances are visual model points, not auto-placement targets.
     for(const key of names){const obj=this.parts[key];this.dynamic.lineStyle(2,0x245f72,.95).strokeCircle(obj.x,obj.y,7);}
-    breakMark.clear();if(isValid&&(final||!!workshopProbe(s)?.stop)){const broken=result.steps.find(step=>!step.ok);if(broken)breakMark.fillStyle(0xc44d39,.16).fillCircle(broken.point.x,broken.point.y*scale+offset,26).lineStyle(5,0xc44d39,.95).strokeCircle(broken.point.x,broken.point.y*scale+offset,26);}
+    breakMark.clear();if(isValid){const broken=result.steps.find(step=>!step.ok);if(broken)breakMark.fillStyle(0xc44d39,.16).fillCircle(broken.point.x,broken.point.y*scale+offset,26).lineStyle(5,0xc44d39,.95).strokeCircle(broken.point.x,broken.point.y*scale+offset,26);}
     // The cold surface and the downhill end remain visible while the design is edited.
     if(s.cold){const plate=this.parts.plate;this.dynamic.lineStyle(3,0x94e4ef,.8).lineBetween(plate.x-35,plate.y+19,plate.x+35,plate.y+19);}
     if(this.dragging||!isValid)return;
@@ -391,7 +380,7 @@ function makeScene(P,route,ctx,host,hidden,regions,onReady,onFailure){
     }
     if(result.retained>0){const ramp=s.parts.ramp;this.dynamic.fillStyle(0x6bd8ec,.8).fillRoundedRect(ramp.x+15,ramp.y*scale+offset-3,138,8,4);}
     if(result.collected>0){const height=result.collected*.27*progress;this.dynamic.fillStyle(0x55c6df,.8).fillRoundedRect(bx-24,by+21-height,48,height,4);this.dynamic.lineStyle(2,0xc2f9ff,.9).lineBetween(bx-24,by+21-height,bx+24,by+21-height);}
-    if(final&&context.progress.connected){
+    if(context.progress.connected){
      const f=context.progress,tr=coreTransfer(f,s),ix=this.coreInlet.x,iy=tr.inletY;
      if(f.tested&&tr.canFlow){
       this.dynamic.lineStyle(5,0x4fcbdb,.85).beginPath().moveTo(bx+28,by+13).lineTo(520,by+13).lineTo(ix,iy).strokePath();

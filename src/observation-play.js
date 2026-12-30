@@ -2,7 +2,7 @@ import {observationSpeed,observationDelay} from './observation-speed.js';
 import {resumeObservationTime,stop as stopClock,observationClockBusy} from './inquiry.js';
 import {cupSummarySeen,activityReady,pipeTrial,sortCards} from './activity-model.js';
 import {assistStep,observationDwell} from './stage-assist.js';
-import {workshopProbe,faultFix} from './workshop-controls.js';
+import {currentTrialValid} from './domain.js';
 import {measureStatus} from './freeze-measure.js';
 import {cycleStatus} from './greenhouse-cycle.js';
 import {currentNight,nightFills} from './cold-night-model.js';
@@ -60,10 +60,7 @@ export function observationStep(n, state, final=null, visited=[]) {
    if (!e.bottleWiped) return 'ix-bottle-start';
    return e.time < 100 ? 'ix-forward' : 'ix-record';
   }
-  case 9: {
-   const p = workshopProbe(state.lab.workshop);
-   return p?.why ? faultFix[p.why] : null; // where it stopped and why stay with the learner
-  }
+  case 9: return null; // The child operates the device directly.
   case 10: {
    const f=final?.progress,d=f?.diagnosis;
    if(!d||f.tested)return null;
@@ -83,8 +80,8 @@ export function replayStep(n, state) {
  if(n===4&&state.fieldwork.active!==n&&state.activities.pipe.trials.some(t=>t.safe)&&state.activities.pipe.trials.some(t=>!t.safe))return 'bench-run';
  return n === 3 && state.fieldwork.active !== n && activityReady(3, state.activities) ? 'act-freeze-replay' : null;
 }
-// Activity 9 waits while the learner says where the water stopped and why, then plays the fix.
-const learnerAnswers=(n,state)=>n===9&&state.fieldwork.active!==n&&!!workshopProbe(state.lab.workshop)&&!workshopProbe(state.lab.workshop).why;
+// Leave every choice of tool to the learner, in any order.
+const learnerAnswers=(n,state)=>n===9&&state.fieldwork.active!==n&&!currentTrialValid(state.lab.workshop);
 // The greenhouse waits while the learner finds the missing part, then goes on by itself once it is in place.
 const learnerPlaces=(n,state)=>n===10&&state.fieldwork.active===n&&cycleStatus(state.fieldwork.chapters[n]).stage==='stalled';
 let playingStage=null,playingField=false,timer,revision=0,visited=[],scope=null,pauseScope=null,pausedBy=null,preference=null;
@@ -180,7 +177,7 @@ export function bindObservation(state, perform, final=null,onPreferenceChange=()
  else{
   const resume=guided&&(pauseScope!==scope||pausedBy==='question'||pausedBy==='manual');
   if(playingStage===null&&resume&&!learnerAnswers(state.route,state))begin();
-  paint();if(playingStage!==null)schedule(assistStep(state.route,state,final)?.delay??250);
+  paint();if(playingStage!==null)schedule(assistStep(state.route,state,final)?.delay??(state.route===9?observationDwell(9,state):250));
  }
 
 }

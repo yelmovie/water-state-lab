@@ -7,7 +7,7 @@ export function canvasTarget(route,state,root){
   return anchor&&{anchor,hidden:[...anchor.querySelectorAll('.journey-paths')],mode:route};
  }
  if(route===5&&state.inquiry.drawMode==='record')return null;
- const selectors={1:['.pour-workspace','.activity-ice-play','.activity-cloth'][state.activities.observe.step],2:'.inquiry-cardbank,.sort-observation,.sort-choices',5:'.activity-drawing-pair',6:'.activity-heating-pair',7:'.activity-dew-pair',8:'.evidence-pictures,.bottle-observation',9:'#workbench',10:'#workbench'};
+ const selectors={1:['.pour-workspace','.activity-ice-play','.activity-cloth'][state.activities.observe.step],2:'.inquiry-cardbank,.sort-observation,.sort-choices',5:'.activity-drawing-pair',6:'.activity-heating-pair',7:'.activity-dew-pair',8:'.evidence-pictures,.bottle-observation',10:'#workbench'};
  const selector=selectors[route];
  if(!selector)return null;
  const hidden=[...root.querySelectorAll(selector)];
